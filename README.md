@@ -15,7 +15,7 @@ report: reports/usdc-20261224-044400.json
 gate: pass
 ```
 
-That run is real: it is Circle's USDC on Base, proxy followed to the implementation, 40 source files. A production token should score low, and it does. The same tool on a contract with planted bugs finds them (see `examples/`).
+That run is real: it is Circle's USDC on Base, proxy followed to the implementation, 28 source files. A production token should score low, and it does. The same tool on a contract with planted bugs finds them (see `examples/`).
 
 ## Install
 
