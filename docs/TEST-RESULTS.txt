@@ -1,0 +1,475 @@
+base-contract-auditor 1.0.0 — test run
+date: 2026-12-24T04:46:09Z
+python: Python 3.10.12
+
+test_bad_address_is_rejected_before_any_network_call (tests.test_cli.AuditCommand) ... error: sourcify: not an EVM address: 'not-an-address'; etherscan: not an EVM address: 'not-an-address'
+ok
+test_unknown_address_reports_fetch_error (tests.test_cli.AuditCommand) ... error: sourcify: Sourcify has no verified source for 0x0000000000000000000000000000000000000000 on chain 8453 (HTTP 404); etherscan: no ETHERSCAN_API_KEY set
+ok
+test_detectors_command (tests.test_cli.ScanCommand) ... ID      SEVERITY    CHECK
+BA-001  High        State updated after an external call (reentrancy)
+BA-002  High        Privileged function is callable by anyone
+BA-003  Medium      Return value of a low-level call is ignored
+BA-004  High        Authorization uses tx.origin
+BA-005  Critical    delegatecall into a target that can change or comes from input
+BA-006  Critical    selfdestruct reachable without access control
+BA-007  High        Initializer can be called by anyone, more than once
+BA-008  High        Weak on-chain randomness
+BA-009  High        Price taken from AMM spot reserves
+BA-010  Medium      ERC20 transfer return value is ignored
+BA-011  High        Signature can be replayed (no nonce or domain separation)
+BA-012  High        Swap executed without a slippage bound
+BA-013  Medium      Loop bound comes from a storage array that can grow
+BA-014  Critical    Secret material is committed in the source
+BA-015  Critical    Arbitrary call: target and calldata both come from the caller
+BA-016  Medium      Unsafe integer downcast
+BA-017  Medium      block.number used as a clock (Base is a 2-second L2)
+BA-018  Medium      Contract accepts ETH but has no path to send it out
+BA-019  Low         Privileged setter accepts the zero address
+BA-020  Info        Pragma or licence header needs attention
+BA-021  Info        Owner can pause, re-price, blacklist or upgrade
+BA-022  Low         Upgradeable contract has no storage gap
+BA-023  Low         ETH sent with transfer() / send() (2300 gas)
+BA-024  Low         ERC20 approve changes a non-zero allowance directly
+BA-025  Low         Swap has no deadline
+BA-026  Low         Assumes the received amount equals the sent amount
+BA-027  Medium      Share price derived from the contract's token balance
+
+27 detectors
+[
+  {
+    "id": "BA-001",
+    "title": "State updated after an external call (reentrancy)",
+    "severity": "High",
+    "confidence": "High",
+    "scope": "function",
+    "description": "The function hands control to another contract before it finishes updating its own state. The callee can call back in and observe the stale state.",
+    "impact": "An attacker contract can re-enter and withdraw or mint more than it owns. This is the most exploited bug class on EVM chains, including Base.",
+    "recommendation": "Follow checks-effects-interactions: update balances and flags before the external call. Add a nonReentrant guard, and prefer pull-payments over pushing ETH.",
+    "references": [
+      "SWC-107",
+      "https://swcregistry.io/docs/SWC-107"
+    ]
+  },
+  {
+    "id": "BA-002",
+    "title": "Privileged function is callable by anyone",
+    "severity": "High",
+    "confidence": "Medium",
+    "scope": "function",
+    "description": "A state-changing function with a privileged name (setter, mint, pause, withdraw, upgrade) is public or external and contains no caller check and no access-control modifier.",
+    "impact": "Any address can take the privileged action: drain funds, mint supply, or brick the contract.",
+    "recommendation": "Guard it with onlyOwner / onlyRole, or an explicit `require(msg.sender == owner)`; for upgrade hooks use `_authorizeUpgrade`.",
+    "references": [
+      "SWC-105",
+      "https://swcregistry.io/docs/SWC-105"
+    ]
+  },
+  {
+    "id": "BA-003",
+    "title": "Return value of a low-level call is ignored",
+    "severity": "Medium",
+    "confidence": "High",
+    "scope": "function",
+    "description": "`call` / `send` return a success flag instead of reverting. The flag is not checked, so a failed transfer continues as if it had succeeded.",
+    "impact": "Accounting drifts from reality: users are credited for funds that never moved.",
+    "recommendation": "Wrap the call in `require(success, \"...\")`, or use Address.sendValue / SafeERC20.",
+    "references": [
+      "SWC-104",
+      "https://swcregistry.io/docs/SWC-104"
+    ]
+  },
+  {
+    "id": "BA-004",
+    "title": "Authorization uses tx.origin",
+    "severity": "High",
+    "confidence": "High",
+    "scope": "function",
+    "description": "`tx.origin` is the account that started the transaction, not the immediate caller. A phishing contract that calls this one passes the check.",
+    "impact": "Any contract the owner interacts with can act on their behalf here.",
+    "recommendation": "Use `msg.sender` (or `_msgSender()`), never `tx.origin`, for authorization.",
+    "references": [
+      "SWC-115",
+      "https://swcregistry.io/docs/SWC-115"
+    ]
+  },
+  {
+    "id": "BA-005",
+    "title": "delegatecall into a target that can change or comes from input",
+    "severity": "Critical",
+    "confidence": "High",
+    "scope": "function",
+    "description": "`delegatecall` runs foreign code in this contract's storage. The target is a function parameter, calldata, or a mutable state variable, so it is not fixed at deploy time.",
+    "impact": "Whoever controls the target controls this contract's storage, including ownership and balances.",
+    "recommendation": "Delegatecall only into an immutable implementation, and restrict upgrades to a timelock or multisig with `_authorizeUpgrade`.",
+    "references": [
+      "SWC-112",
+      "https://swcregistry.io/docs/SWC-112"
+    ]
+  },
+  {
+    "id": "BA-006",
+    "title": "selfdestruct reachable without access control",
+    "severity": "Critical",
+    "confidence": "High",
+    "scope": "function",
+    "description": "A function that destroys the contract has no caller restriction.",
+    "impact": "Anyone can wipe the contract and its code, taking every balance with it.",
+    "recommendation": "Remove selfdestruct, or gate it behind onlyOwner plus a timelock. EIP-6780 limits it to same-tx creation.",
+    "references": [
+      "SWC-106",
+      "https://swcregistry.io/docs/SWC-106"
+    ]
+  },
+  {
+    "id": "BA-007",
+    "title": "Initializer can be called by anyone, more than once",
+    "severity": "High",
+    "confidence": "Medium",
+    "scope": "function",
+    "description": "An `initialize`-style function is externally callable without the `initializer` modifier and without an `initialized` flag check.",
+    "impact": "An attacker front-runs deployment or re-initializes later to set themselves as owner.",
+    "recommendation": "Use OpenZeppelin `initializer` / `reinitializer(n)`, and call `_disableInitializers()` in the constructor.",
+    "references": [
+      "https://docs.openzeppelin.com/upgrades-plugins/wizard/writing"
+    ]
+  },
+  {
+    "id": "BA-008",
+    "title": "Weak on-chain randomness",
+    "severity": "High",
+    "confidence": "High",
+    "scope": "function",
+    "description": "Randomness is derived from block attributes (timestamp, number, prevrandao, blockhash). Validators and, on Base, the sequencer see these before the transaction lands.",
+    "impact": "A searcher can predict or bias the draw and win every time.",
+    "recommendation": "Use a VRF (Chainlink VRF on Base) or a commit-reveal scheme.",
+    "references": [
+      "SWC-120",
+      "https://swcregistry.io/docs/SWC-120"
+    ]
+  },
+  {
+    "id": "BA-009",
+    "title": "Price taken from AMM spot reserves",
+    "severity": "High",
+    "confidence": "Medium",
+    "scope": "function",
+    "description": "The contract prices assets from the instantaneous reserves of a pool (getReserves / slot0). Those values are movable inside a single transaction.",
+    "impact": "A flash loan can push the price, hit this function, and unwind in one block.",
+    "recommendation": "Use a manipulation-resistant feed: Chainlink on Base, or a TWAP with a meaningful window.",
+    "references": [
+      "https://docs.uniswap.org/contracts/v2/guides/smart-contract-integration/building-an-oracle"
+    ]
+  },
+  {
+    "id": "BA-010",
+    "title": "ERC20 transfer return value is ignored",
+    "severity": "Medium",
+    "confidence": "High",
+    "scope": "function",
+    "description": "A token `transfer` / `transferFrom` / `approve` result is discarded. Tokens that return false instead of reverting (USDT-style, several on Base) fail silently.",
+    "impact": "The contract records a payment that never happened.",
+    "recommendation": "Use OpenZeppelin SafeERC20 (`safeTransfer`, `safeTransferFrom`) or check the boolean.",
+    "references": [
+      "https://docs.openzeppelin.com/contracts/4.x/api/token/erc20#SafeERC20"
+    ]
+  },
+  {
+    "id": "BA-011",
+    "title": "Signature can be replayed (no nonce or domain separation)",
+    "severity": "High",
+    "confidence": "Medium",
+    "scope": "function",
+    "description": "The contract recovers a signer with `ecrecover` but the signed payload has no per-signer nonce and no chain/contract binding (EIP-712 domain or block.chainid).",
+    "impact": "The same signature works twice, and on every fork or sibling deployment of the contract.",
+    "recommendation": "Hash a struct that includes a used nonce, block.chainid and address(this) (EIP-712), mark the nonce used before the external effect, and use ECDSA.recover.",
+    "references": [
+      "SWC-121",
+      "https://swcregistry.io/docs/SWC-121"
+    ]
+  },
+  {
+    "id": "BA-012",
+    "title": "Swap executed without a slippage bound",
+    "severity": "High",
+    "confidence": "Medium",
+    "scope": "function",
+    "description": "A swap is executed without a minimum-output (or maximum-input) parameter, so the trade accepts any price the pool offers at execution time.",
+    "impact": "A sandwich bot brackets the transaction and takes the difference; on Base this is routine MEV.",
+    "recommendation": "Pass a caller-supplied `minAmountOut` (or `sqrtPriceLimitX96`) and check it against a reference price.",
+    "references": [
+      "https://solodit.xyz/issues"
+    ]
+  },
+  {
+    "id": "BA-013",
+    "title": "Loop bound comes from a storage array that can grow",
+    "severity": "Medium",
+    "confidence": "Medium",
+    "scope": "function",
+    "description": "A loop iterates to the length of a dynamic storage array. Every entry adds gas to the call, and the array only ever grows.",
+    "impact": "The function stops being callable once the array is large enough (denial of service), which can freeze withdrawals.",
+    "recommendation": "Use a pull-pattern with an index cursor, cap the array size, or bound the loop per call.",
+    "references": [
+      "SWC-128",
+      "https://swcregistry.io/docs/SWC-128"
+    ]
+  },
+  {
+    "id": "BA-014",
+    "title": "Secret material is committed in the source",
+    "severity": "Critical",
+    "confidence": "High",
+    "scope": "file",
+    "description": "A private key, mnemonic or seed phrase is embedded in the contract source.",
+    "impact": "Anyone reading the verified source owns that key. If it is also the deployer, every balance is gone.",
+    "recommendation": "Remove the value, rotate the key, and pass secrets in at deploy time from an external signer.",
+    "references": [
+      "SWC-136",
+      "https://swcregistry.io/docs/SWC-136"
+    ]
+  },
+  {
+    "id": "BA-015",
+    "title": "Arbitrary call: target and calldata both come from the caller",
+    "severity": "Critical",
+    "confidence": "High",
+    "scope": "function",
+    "description": "The function takes an address and a `bytes` payload from its arguments and forwards them with `call`. The caller decides what code runs, from this contract's address.",
+    "impact": "Anyone can make the contract call any other contract with its own privileges, including token approvals it holds.",
+    "recommendation": "Remove the generic call, or allowlist both the target and the selector, and keep the contract free of value and approvals.",
+    "references": [
+      "SWC-117"
+    ]
+  },
+  {
+    "id": "BA-016",
+    "title": "Unsafe integer downcast",
+    "severity": "Medium",
+    "confidence": "Medium",
+    "scope": "function",
+    "description": "A 256-bit value (or an arithmetic expression) is cast to a narrower integer. Solidity truncates silently, so a large value wraps to a small one.",
+    "impact": "A balance or amount silently changes value, which breaks accounting and can be farmed.",
+    "recommendation": "Use OpenZeppelin SafeCast (`toUint128`, `toUint96`, ...), or check the bound with `require` first.",
+    "references": [
+      "https://docs.openzeppelin.com/contracts/4.x/api/utils#SafeCast"
+    ]
+  },
+  {
+    "id": "BA-017",
+    "title": "block.number used as a clock (Base is a 2-second L2)",
+    "severity": "Medium",
+    "confidence": "Medium",
+    "scope": "function",
+    "description": "Timing is derived from `block.number`. On Base the L2 block number advances roughly every two seconds, and the sequencer controls it, so a constant tuned on Ethereum L1 is wrong here by 6x.",
+    "impact": "Vesting, cooldowns and auction windows fire at the wrong time; the sequencer can also nudge the count.",
+    "recommendation": "Use `block.timestamp` (seconds) for elapsed time, or an oracle clock. Keep block.number only where you mean L1 block arithmetic.",
+    "references": [
+      "https://docs.base.org/base-chain/network-information/network-faucets"
+    ]
+  },
+  {
+    "id": "BA-018",
+    "title": "Contract accepts ETH but has no path to send it out",
+    "severity": "Medium",
+    "confidence": "Medium",
+    "scope": "contract",
+    "description": "A payable function or a payable receive/fallback lets ETH in, and no function in the contract ever transfers value out.",
+    "impact": "ETH sent to the contract is stuck forever unless a selfdestruct or a later upgrade moves it.",
+    "recommendation": "Add an owner-gated withdraw with a reentrancy guard, or make the contract explicitly non-payable.",
+    "references": [
+      "SWC-105"
+    ]
+  },
+  {
+    "id": "BA-019",
+    "title": "Privileged setter accepts the zero address",
+    "severity": "Low",
+    "confidence": "Medium",
+    "scope": "function",
+    "description": "An address parameter is stored in state with no `address(0)` check.",
+    "impact": "A typo or an empty input zeroes the role, which can lock the contract out of its own admin functions.",
+    "recommendation": "Add `require(newValue != address(0), \"zero address\")` before assigning.",
+    "references": [
+      "https://solodit.xyz/issues"
+    ]
+  },
+  {
+    "id": "BA-020",
+    "title": "Pragma or licence header needs attention",
+    "severity": "Info",
+    "confidence": "High",
+    "scope": "file",
+    "description": "The file's compiler pragma or SPDX header does not follow the usual production convention.",
+    "impact": "A floating pragma compiles to different bytecode over time; a missing licence header blocks some verification tooling.",
+    "recommendation": "Pin an exact compiler version, keep it at 0.8.x or newer, and add an SPDX identifier.",
+    "references": [
+      "SWC-103",
+      "https://swcregistry.io/docs/SWC-103"
+    ]
+  },
+  {
+    "id": "BA-021",
+    "title": "Owner can pause, re-price, blacklist or upgrade",
+    "severity": "Info",
+    "confidence": "High",
+    "scope": "contract",
+    "description": "Privileged functions let one key change behaviour that users rely on.",
+    "impact": "Users trust the owner key, not only the code. That is a design decision worth stating in the docs.",
+    "recommendation": "Document the powers, put them behind a multisig plus a timelock, and emit an event on every change.",
+    "references": [
+      "https://solodit.xyz/issues"
+    ]
+  },
+  {
+    "id": "BA-022",
+    "title": "Upgradeable contract has no storage gap",
+    "severity": "Low",
+    "confidence": "Medium",
+    "scope": "contract",
+    "description": "The contract is upgradeable (Initializable / UUPS / ERC1967) and declares state variables without a reserved `__gap`.",
+    "impact": "Adding a variable in a later version shifts every slot below it and corrupts the proxy's state.",
+    "recommendation": "Reserve `uint256[N] private __gap;` sized for future variables, and keep the layout documented.",
+    "references": [
+      "https://docs.openzeppelin.com/upgrades-plugins/1.x/writing-upgradeable"
+    ]
+  },
+  {
+    "id": "BA-023",
+    "title": "ETH sent with transfer() / send() (2300 gas)",
+    "severity": "Low",
+    "confidence": "Medium",
+    "scope": "function",
+    "description": "`transfer` and `send` forward a fixed 2300 gas stipend. A recipient with a smart account or a multisig wallet cannot receive it, and the transfer reverts or silently fails.",
+    "impact": "On Base smart accounts are common, so payouts to them break.",
+    "recommendation": "Use `(bool ok, ) = to.call{value: amount}(\"\")` plus a reentrancy guard, or Address.sendValue.",
+    "references": [
+      "https://consensys.net/diligence/blog/2019/09/stop-using-soliditys-transfer-now/"
+    ]
+  },
+  {
+    "id": "BA-024",
+    "title": "ERC20 approve changes a non-zero allowance directly",
+    "severity": "Low",
+    "confidence": "Medium",
+    "scope": "function",
+    "description": "Allowance is set to a new non-zero value without resetting it to zero first. The classic approve/transferFrom race lets the spender use both the old and the new allowance.",
+    "impact": "A spender watching the mempool can take up to the sum of both allowances.",
+    "recommendation": "Use `forceApprove` / `safeIncreaseAllowance`, or set the allowance to zero first.",
+    "references": [
+      "https://docs.openzeppelin.com/contracts/4.x/api/token/erc20#SafeERC20-forceApprove-address-address-uint256-"
+    ]
+  },
+  {
+    "id": "BA-025",
+    "title": "Swap has no deadline",
+    "severity": "Low",
+    "confidence": "Medium",
+    "scope": "function",
+    "description": "A swap call passes no `deadline`, so a pending transaction stays valid indefinitely.",
+    "impact": "A transaction held by the sequencer can execute hours later at a price the user never saw.",
+    "recommendation": "Pass a caller-supplied deadline (`block.timestamp + 30`) and check it.",
+    "references": [
+      "https://solodit.xyz/issues"
+    ]
+  },
+  {
+    "id": "BA-026",
+    "title": "Assumes the received amount equals the sent amount",
+    "severity": "Low",
+    "confidence": "Medium",
+    "scope": "function",
+    "description": "The code compares a balance delta to the requested amount with equality. Fee-on-transfer and rebasing tokens deliver less than requested, so the check reverts or mis-credits.",
+    "impact": "Deposits with such a token fail, or credit more than arrived.",
+    "recommendation": "Measure the delta and credit that: `uint256 received = balanceAfter - balanceBefore;`.",
+    "references": [
+      "https://solodit.xyz/issues"
+    ]
+  },
+  {
+    "id": "BA-027",
+    "title": "Share price derived from the contract's token balance",
+    "severity": "Medium",
+    "confidence": "Medium",
+    "scope": "function",
+    "description": "Shares are priced from `balanceOf(address(this))`. Anyone can inflate that balance by transferring tokens in directly, which moves the price without minting shares.",
+    "impact": "First-depositor / donation attack: the attacker donates to skew the ratio and takes the next depositor's funds.",
+    "recommendation": "Track internal accounting instead of the live balance, and mint a small dead share amount on the first deposit.",
+    "references": [
+      "https://docs.openzeppelin.com/contracts/4.x/erc4626#defending-with-virtual-shares"
+    ]
+  }
+]ok
+test_missing_path_is_an_error (tests.test_cli.ScanCommand) ... error: /tmp/tmpw79df_zc/nope.sol
+ok
+test_only_filter (tests.test_cli.ScanCommand) ... ok
+test_scan_clean_passes (tests.test_cli.ScanCommand) ... ok
+test_scan_vulnerable_fails_the_gate_and_writes_every_format (tests.test_cli.ScanCommand) ... ok
+test_clean_contracts_produce_no_findings (tests.test_detectors.CleanFixtures) ... ok
+test_no_high_or_critical_anywhere_in_clean_set (tests.test_detectors.CleanFixtures) ... ok
+test_every_detector_is_documented (tests.test_detectors.DetectorRegistryTests) ... ok
+test_ids_are_unique_and_ordered (tests.test_detectors.DetectorRegistryTests) ... ok
+test_only_filter_limits_the_run (tests.test_detectors.DetectorRegistryTests) ... ok
+test_every_planted_bug_is_found (tests.test_detectors.VulnerableFixtures) ... ok
+test_findings_are_located (tests.test_detectors.VulnerableFixtures) ... ok
+test_no_over_reach (tests.test_detectors.VulnerableFixtures) ... ok
+test_accepts_a_checksummed_address (tests.test_fetch.AddressTests) ... ok
+test_rejects_bad_input (tests.test_fetch.AddressTests) ... ok
+test_missing_key_is_reported (tests.test_fetch.EtherscanParsing) ... ok
+test_standard_json_input_is_unwrapped (tests.test_fetch.EtherscanParsing) ... ok
+test_fetches_a_verified_base_contract (tests.test_fetch.LiveBaseMainnet) ... skipped 'set BASEAUDIT_LIVE=1 to run network checks'
+test_404_becomes_a_fetch_error (tests.test_fetch.SourcifyParsing) ... ok
+test_parses_sources_and_compiler (tests.test_fetch.SourcifyParsing) ... ok
+test_braces_inside_strings_do_not_break_structure (tests.test_parser.StripTests) ... ok
+test_comments_and_strings_are_blanked (tests.test_parser.StripTests) ... ok
+test_length_is_preserved (tests.test_parser.StripTests) ... ok
+test_bases (tests.test_parser.StructureTests) ... ok
+test_fixture_parses_without_crashing (tests.test_parser.StructureTests) ... ok
+test_functions_and_modifiers (tests.test_parser.StructureTests) ... ok
+test_line_numbers_are_real (tests.test_parser.StructureTests) ... ok
+test_params_list (tests.test_parser.StructureTests) ... ok
+test_state_variables (tests.test_parser.StructureTests) ... ok
+test_statements (tests.test_parser.StructureTests) ... ok
+test_file_without_contracts_does_not_crash (tests.test_report.EmptySourceTests) ... ok
+test_findings_are_sorted_by_severity (tests.test_report.JsonTests) ... ok
+test_json_shape (tests.test_report.JsonTests) ... ok
+test_every_finding_appears_with_a_location (tests.test_report.MarkdownTests) ... ok
+test_has_the_expected_sections (tests.test_report.MarkdownTests) ... ok
+test_summary_counts_match (tests.test_report.MarkdownTests) ... ok
+test_sarif_is_valid_json_with_results (tests.test_report.SarifTests) ... ok
+test_clean_report_scores_zero_and_passes (tests.test_report.ScoringTests) ... ok
+test_critical_dominates_the_score (tests.test_report.ScoringTests) ... ok
+test_gate_thresholds (tests.test_report.ScoringTests) ... ok
+test_summary_line_lists_only_present_severities (tests.test_report.ScoringTests) ... ok
+
+----------------------------------------------------------------------
+Ran 43 tests in 0.557s
+
+OK (skipped=1)
+
+base-contract-auditor 1.0.0
+target: AccessControl.sol, Approve.sol, ArbitraryCall.sol
+findings: High 1
+risk score: 15/100
+report: /tmp/tmpju2w82f5/reentrancy-only-20261224-044608.json
+gate: FAIL (findings at or above High)
+base-contract-auditor 1.0.0
+target: CleanOracle.sol, CleanOwnable.sol, CleanRandom.sol
+findings: no findings
+risk score: 0/100
+report: /tmp/tmpmf_qqn48/scan-20261224-044608.md
+gate: pass
+base-contract-auditor 1.0.0
+target: AccessControl.sol, Approve.sol, ArbitraryCall.sol
+findings: Critical 4, High 10, Medium 8, Low 9
+risk score: 100/100
+report: /tmp/tmpgzydihlc/scan-20261224-044608.md
+report: /tmp/tmpgzydihlc/scan-20261224-044608.json
+report: /tmp/tmpgzydihlc/scan-20261224-044608.sarif
+gate: FAIL (findings at or above High)
+test_fetches_a_verified_base_contract (tests.test_fetch.LiveBaseMainnet) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.087s
+
+OK

@@ -1,0 +1,268 @@
+{
+  "tool": "base-contract-auditor",
+  "toolVersion": "1.0.0",
+  "generatedAt": "2026-12-24T04:44:10Z",
+  "target": {
+    "kind": "files",
+    "chainId": 8453,
+    "chain": "Base",
+    "label": "example-bank"
+  },
+  "sourceFiles": [
+    "VulnerableBank.sol"
+  ],
+  "detectorsRun": 27,
+  "summary": {
+    "findings": 12,
+    "bySeverity": {
+      "Info": 1,
+      "Low": 2,
+      "Medium": 3,
+      "High": 6,
+      "Critical": 0
+    },
+    "riskScore": 100,
+    "highestSeverity": "High"
+  },
+  "findings": [
+    {
+      "detector": "BA-001",
+      "title": "State updated after an external call (reentrancy)",
+      "severity": "High",
+      "confidence": "High",
+      "location": {
+        "path": "VulnerableBank.sol",
+        "line": 34,
+        "contract": "ExampleBank",
+        "function": "deposit"
+      },
+      "snippet": "require(token.transferFrom(msg.sender, address(this), amount), \"transfer\");",
+      "description": "External call at body offset 22 precedes the update of `balances` in `deposit`.",
+      "impact": "An attacker contract can re-enter and withdraw or mint more than it owns. This is the most exploited bug class on EVM chains, including Base.",
+      "recommendation": "Follow checks-effects-interactions: update balances and flags before the external call. Add a nonReentrant guard, and prefer pull-payments over pushing ETH.",
+      "references": [
+        "SWC-107",
+        "https://swcregistry.io/docs/SWC-107"
+      ]
+    },
+    {
+      "detector": "BA-001",
+      "title": "State updated after an external call (reentrancy)",
+      "severity": "High",
+      "confidence": "High",
+      "location": {
+        "path": "VulnerableBank.sol",
+        "line": 43,
+        "contract": "ExampleBank",
+        "function": "withdraw"
+      },
+      "snippet": "(bool ok, ) = msg.sender.call{value: amount}(\"\");",
+      "description": "External call at body offset 118 precedes the update of `balances` in `withdraw`.",
+      "impact": "An attacker contract can re-enter and withdraw or mint more than it owns. This is the most exploited bug class on EVM chains, including Base.",
+      "recommendation": "Follow checks-effects-interactions: update balances and flags before the external call. Add a nonReentrant guard, and prefer pull-payments over pushing ETH.",
+      "references": [
+        "SWC-107",
+        "https://swcregistry.io/docs/SWC-107"
+      ]
+    },
+    {
+      "detector": "BA-004",
+      "title": "Authorization uses tx.origin",
+      "severity": "High",
+      "confidence": "High",
+      "location": {
+        "path": "VulnerableBank.sol",
+        "line": 51,
+        "contract": "ExampleBank",
+        "function": "rebate"
+      },
+      "snippet": "require(tx.origin == owner, \"not owner\");",
+      "description": "`tx.origin` is the account that started the transaction, not the immediate caller. A phishing contract that calls this one passes the check.",
+      "impact": "Any contract the owner interacts with can act on their behalf here.",
+      "recommendation": "Use `msg.sender` (or `_msgSender()`), never `tx.origin`, for authorization.",
+      "references": [
+        "SWC-115",
+        "https://swcregistry.io/docs/SWC-115"
+      ]
+    },
+    {
+      "detector": "BA-008",
+      "title": "Weak on-chain randomness",
+      "severity": "High",
+      "confidence": "High",
+      "location": {
+        "path": "VulnerableBank.sol",
+        "line": 62,
+        "contract": "ExampleBank",
+        "function": "luckyWinner"
+      },
+      "snippet": "uint256 index = uint256(keccak256(abi.encodePacked(block.timestamp, block.number))) % depositors.length;",
+      "description": "Randomness is derived from block attributes (timestamp, number, prevrandao, blockhash). Validators and, on Base, the sequencer see these before the transaction lands.",
+      "impact": "A searcher can predict or bias the draw and win every time.",
+      "recommendation": "Use a VRF (Chainlink VRF on Base) or a commit-reveal scheme.",
+      "references": [
+        "SWC-120",
+        "https://swcregistry.io/docs/SWC-120"
+      ]
+    },
+    {
+      "detector": "BA-002",
+      "title": "Privileged function is callable by anyone",
+      "severity": "High",
+      "confidence": "Medium",
+      "location": {
+        "path": "VulnerableBank.sol",
+        "line": 24,
+        "contract": "ExampleBank",
+        "function": "setOracle"
+      },
+      "snippet": "function setOracle(address newOracle) external {",
+      "description": "A state-changing function with a privileged name (setter, mint, pause, withdraw, upgrade) is public or external and contains no caller check and no access-control modifier.",
+      "impact": "Any address can take the privileged action: drain funds, mint supply, or brick the contract.",
+      "recommendation": "Guard it with onlyOwner / onlyRole, or an explicit `require(msg.sender == owner)`; for upgrade hooks use `_authorizeUpgrade`.",
+      "references": [
+        "SWC-105",
+        "https://swcregistry.io/docs/SWC-105"
+      ]
+    },
+    {
+      "detector": "BA-002",
+      "title": "Privileged function is callable by anyone",
+      "severity": "High",
+      "confidence": "Medium",
+      "location": {
+        "path": "VulnerableBank.sol",
+        "line": 28,
+        "contract": "ExampleBank",
+        "function": "setFee"
+      },
+      "snippet": "function setFee(uint256 newFee) external {",
+      "description": "A state-changing function with a privileged name (setter, mint, pause, withdraw, upgrade) is public or external and contains no caller check and no access-control modifier.",
+      "impact": "Any address can take the privileged action: drain funds, mint supply, or brick the contract.",
+      "recommendation": "Guard it with onlyOwner / onlyRole, or an explicit `require(msg.sender == owner)`; for upgrade hooks use `_authorizeUpgrade`.",
+      "references": [
+        "SWC-105",
+        "https://swcregistry.io/docs/SWC-105"
+      ]
+    },
+    {
+      "detector": "BA-020",
+      "title": "Pre-0.8 compiler: arithmetic does not revert on overflow",
+      "severity": "Medium",
+      "confidence": "High",
+      "location": {
+        "path": "VulnerableBank.sol",
+        "line": 2,
+        "contract": "IERC20",
+        "function": ""
+      },
+      "snippet": "pragma solidity ^0.7.6;",
+      "description": "The file's compiler pragma or SPDX header does not follow the usual production convention.",
+      "impact": "A floating pragma compiles to different bytecode over time; a missing licence header blocks some verification tooling.",
+      "recommendation": "Pin an exact compiler version, keep it at 0.8.x or newer, and add an SPDX identifier.",
+      "references": [
+        "SWC-103",
+        "https://swcregistry.io/docs/SWC-103"
+      ]
+    },
+    {
+      "detector": "BA-003",
+      "title": "Return value of a low-level call is ignored",
+      "severity": "Medium",
+      "confidence": "High",
+      "location": {
+        "path": "VulnerableBank.sol",
+        "line": 42,
+        "contract": "ExampleBank",
+        "function": "withdraw"
+      },
+      "snippet": "(bool ok, ) = msg.sender.call{value: amount}(\"\");",
+      "description": "`call` / `send` return a success flag instead of reverting. The flag is not checked, so a failed transfer continues as if it had succeeded.",
+      "impact": "Accounting drifts from reality: users are credited for funds that never moved.",
+      "recommendation": "Wrap the call in `require(success, \"...\")`, or use Address.sendValue / SafeERC20.",
+      "references": [
+        "SWC-104",
+        "https://swcregistry.io/docs/SWC-104"
+      ]
+    },
+    {
+      "detector": "BA-013",
+      "title": "Loop bound comes from a storage array that can grow",
+      "severity": "Medium",
+      "confidence": "Medium",
+      "location": {
+        "path": "VulnerableBank.sol",
+        "line": 56,
+        "contract": "ExampleBank",
+        "function": "sweep"
+      },
+      "snippet": "for (uint256 i = 0; i < depositors.length; i++) {",
+      "description": "A loop iterates to the length of a dynamic storage array. Every entry adds gas to the call, and the array only ever grows.",
+      "impact": "The function stops being callable once the array is large enough (denial of service), which can freeze withdrawals.",
+      "recommendation": "Use a pull-pattern with an index cursor, cap the array size, or bound the loop per call.",
+      "references": [
+        "SWC-128",
+        "https://swcregistry.io/docs/SWC-128"
+      ]
+    },
+    {
+      "detector": "BA-019",
+      "title": "Privileged setter accepts the zero address",
+      "severity": "Low",
+      "confidence": "Medium",
+      "location": {
+        "path": "VulnerableBank.sol",
+        "line": 24,
+        "contract": "ExampleBank",
+        "function": "setOracle"
+      },
+      "snippet": "function setOracle(address newOracle) external {",
+      "description": "An address parameter is stored in state with no `address(0)` check.",
+      "impact": "A typo or an empty input zeroes the role, which can lock the contract out of its own admin functions.",
+      "recommendation": "Add `require(newValue != address(0), \"zero address\")` before assigning.",
+      "references": [
+        "https://solodit.xyz/issues"
+      ]
+    },
+    {
+      "detector": "BA-023",
+      "title": "ETH sent with transfer() / send() (2300 gas)",
+      "severity": "Low",
+      "confidence": "Medium",
+      "location": {
+        "path": "VulnerableBank.sol",
+        "line": 52,
+        "contract": "ExampleBank",
+        "function": "rebate"
+      },
+      "snippet": "to.transfer(amount);",
+      "description": "`transfer` and `send` forward a fixed 2300 gas stipend. A recipient with a smart account or a multisig wallet cannot receive it, and the transfer reverts or silently fails.",
+      "impact": "On Base smart accounts are common, so payouts to them break.",
+      "recommendation": "Use `(bool ok, ) = to.call{value: amount}(\"\")` plus a reentrancy guard, or Address.sendValue.",
+      "references": [
+        "https://consensys.net/diligence/blog/2019/09/stop-using-soliditys-transfer-now/"
+      ]
+    },
+    {
+      "detector": "BA-020",
+      "title": "Floating pragma",
+      "severity": "Info",
+      "confidence": "High",
+      "location": {
+        "path": "VulnerableBank.sol",
+        "line": 2,
+        "contract": "IERC20",
+        "function": ""
+      },
+      "snippet": "pragma solidity ^0.7.6;",
+      "description": "The file's compiler pragma or SPDX header does not follow the usual production convention.",
+      "impact": "A floating pragma compiles to different bytecode over time; a missing licence header blocks some verification tooling.",
+      "recommendation": "Pin an exact compiler version, keep it at 0.8.x or newer, and add an SPDX identifier.",
+      "references": [
+        "SWC-103",
+        "https://swcregistry.io/docs/SWC-103"
+      ]
+    }
+  ],
+  "notes": []
+}

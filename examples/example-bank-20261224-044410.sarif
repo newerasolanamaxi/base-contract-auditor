@@ -1,0 +1,985 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "base-contract-auditor",
+          "version": "1.0.0",
+          "informationUri": "https://github.com/newerasolanamaxi/base-contract-auditor",
+          "rules": [
+            {
+              "id": "BA-001",
+              "name": "Stateupdatedafteranexternalcall(reentrancy)",
+              "shortDescription": {
+                "text": "State updated after an external call (reentrancy)"
+              },
+              "fullDescription": {
+                "text": "The function hands control to another contract before it finishes updating its own state. The callee can call back in and observe the stale state."
+              },
+              "help": {
+                "text": "An attacker contract can re-enter and withdraw or mint more than it owns. This is the most exploited bug class on EVM chains, including Base.\n\nFix: Follow checks-effects-interactions: update balances and flags before the external call. Add a nonReentrant guard, and prefer pull-payments over pushing ETH."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "severity": "High",
+                "tags": [
+                  "security",
+                  "solidity"
+                ]
+              }
+            },
+            {
+              "id": "BA-002",
+              "name": "Privilegedfunctioniscallablebyanyone",
+              "shortDescription": {
+                "text": "Privileged function is callable by anyone"
+              },
+              "fullDescription": {
+                "text": "A state-changing function with a privileged name (setter, mint, pause, withdraw, upgrade) is public or external and contains no caller check and no access-control modifier."
+              },
+              "help": {
+                "text": "Any address can take the privileged action: drain funds, mint supply, or brick the contract.\n\nFix: Guard it with onlyOwner / onlyRole, or an explicit `require(msg.sender == owner)`; for upgrade hooks use `_authorizeUpgrade`."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "severity": "High",
+                "tags": [
+                  "security",
+                  "solidity"
+                ]
+              }
+            },
+            {
+              "id": "BA-003",
+              "name": "Returnvalueofalow-levelcallisignored",
+              "shortDescription": {
+                "text": "Return value of a low-level call is ignored"
+              },
+              "fullDescription": {
+                "text": "`call` / `send` return a success flag instead of reverting. The flag is not checked, so a failed transfer continues as if it had succeeded."
+              },
+              "help": {
+                "text": "Accounting drifts from reality: users are credited for funds that never moved.\n\nFix: Wrap the call in `require(success, \"...\")`, or use Address.sendValue / SafeERC20."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "severity": "Medium",
+                "tags": [
+                  "security",
+                  "solidity"
+                ]
+              }
+            },
+            {
+              "id": "BA-004",
+              "name": "Authorizationusestx.origin",
+              "shortDescription": {
+                "text": "Authorization uses tx.origin"
+              },
+              "fullDescription": {
+                "text": "`tx.origin` is the account that started the transaction, not the immediate caller. A phishing contract that calls this one passes the check."
+              },
+              "help": {
+                "text": "Any contract the owner interacts with can act on their behalf here.\n\nFix: Use `msg.sender` (or `_msgSender()`), never `tx.origin`, for authorization."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "severity": "High",
+                "tags": [
+                  "security",
+                  "solidity"
+                ]
+              }
+            },
+            {
+              "id": "BA-005",
+              "name": "delegatecallintoatargetthatcanchangeorcomesfrominput",
+              "shortDescription": {
+                "text": "delegatecall into a target that can change or comes from input"
+              },
+              "fullDescription": {
+                "text": "`delegatecall` runs foreign code in this contract's storage. The target is a function parameter, calldata, or a mutable state variable, so it is not fixed at deploy time."
+              },
+              "help": {
+                "text": "Whoever controls the target controls this contract's storage, including ownership and balances.\n\nFix: Delegatecall only into an immutable implementation, and restrict upgrades to a timelock or multisig with `_authorizeUpgrade`."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "severity": "Critical",
+                "tags": [
+                  "security",
+                  "solidity"
+                ]
+              }
+            },
+            {
+              "id": "BA-006",
+              "name": "selfdestructreachablewithoutaccesscontrol",
+              "shortDescription": {
+                "text": "selfdestruct reachable without access control"
+              },
+              "fullDescription": {
+                "text": "A function that destroys the contract has no caller restriction."
+              },
+              "help": {
+                "text": "Anyone can wipe the contract and its code, taking every balance with it.\n\nFix: Remove selfdestruct, or gate it behind onlyOwner plus a timelock. EIP-6780 limits it to same-tx creation."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "severity": "Critical",
+                "tags": [
+                  "security",
+                  "solidity"
+                ]
+              }
+            },
+            {
+              "id": "BA-007",
+              "name": "Initializercanbecalledbyanyone,morethanonce",
+              "shortDescription": {
+                "text": "Initializer can be called by anyone, more than once"
+              },
+              "fullDescription": {
+                "text": "An `initialize`-style function is externally callable without the `initializer` modifier and without an `initialized` flag check."
+              },
+              "help": {
+                "text": "An attacker front-runs deployment or re-initializes later to set themselves as owner.\n\nFix: Use OpenZeppelin `initializer` / `reinitializer(n)`, and call `_disableInitializers()` in the constructor."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "severity": "High",
+                "tags": [
+                  "security",
+                  "solidity"
+                ]
+              }
+            },
+            {
+              "id": "BA-008",
+              "name": "Weakon-chainrandomness",
+              "shortDescription": {
+                "text": "Weak on-chain randomness"
+              },
+              "fullDescription": {
+                "text": "Randomness is derived from block attributes (timestamp, number, prevrandao, blockhash). Validators and, on Base, the sequencer see these before the transaction lands."
+              },
+              "help": {
+                "text": "A searcher can predict or bias the draw and win every time.\n\nFix: Use a VRF (Chainlink VRF on Base) or a commit-reveal scheme."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "severity": "High",
+                "tags": [
+                  "security",
+                  "solidity"
+                ]
+              }
+            },
+            {
+              "id": "BA-009",
+              "name": "PricetakenfromAMMspotreserves",
+              "shortDescription": {
+                "text": "Price taken from AMM spot reserves"
+              },
+              "fullDescription": {
+                "text": "The contract prices assets from the instantaneous reserves of a pool (getReserves / slot0). Those values are movable inside a single transaction."
+              },
+              "help": {
+                "text": "A flash loan can push the price, hit this function, and unwind in one block.\n\nFix: Use a manipulation-resistant feed: Chainlink on Base, or a TWAP with a meaningful window."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "severity": "High",
+                "tags": [
+                  "security",
+                  "solidity"
+                ]
+              }
+            },
+            {
+              "id": "BA-010",
+              "name": "ERC20transferreturnvalueisignored",
+              "shortDescription": {
+                "text": "ERC20 transfer return value is ignored"
+              },
+              "fullDescription": {
+                "text": "A token `transfer` / `transferFrom` / `approve` result is discarded. Tokens that return false instead of reverting (USDT-style, several on Base) fail silently."
+              },
+              "help": {
+                "text": "The contract records a payment that never happened.\n\nFix: Use OpenZeppelin SafeERC20 (`safeTransfer`, `safeTransferFrom`) or check the boolean."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "severity": "Medium",
+                "tags": [
+                  "security",
+                  "solidity"
+                ]
+              }
+            },
+            {
+              "id": "BA-011",
+              "name": "Signaturecanbereplayed(nononceordomainseparation)",
+              "shortDescription": {
+                "text": "Signature can be replayed (no nonce or domain separation)"
+              },
+              "fullDescription": {
+                "text": "The contract recovers a signer with `ecrecover` but the signed payload has no per-signer nonce and no chain/contract binding (EIP-712 domain or block.chainid)."
+              },
+              "help": {
+                "text": "The same signature works twice, and on every fork or sibling deployment of the contract.\n\nFix: Hash a struct that includes a used nonce, block.chainid and address(this) (EIP-712), mark the nonce used before the external effect, and use ECDSA.recover."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "severity": "High",
+                "tags": [
+                  "security",
+                  "solidity"
+                ]
+              }
+            },
+            {
+              "id": "BA-012",
+              "name": "Swapexecutedwithoutaslippagebound",
+              "shortDescription": {
+                "text": "Swap executed without a slippage bound"
+              },
+              "fullDescription": {
+                "text": "A swap is executed without a minimum-output (or maximum-input) parameter, so the trade accepts any price the pool offers at execution time."
+              },
+              "help": {
+                "text": "A sandwich bot brackets the transaction and takes the difference; on Base this is routine MEV.\n\nFix: Pass a caller-supplied `minAmountOut` (or `sqrtPriceLimitX96`) and check it against a reference price."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "severity": "High",
+                "tags": [
+                  "security",
+                  "solidity"
+                ]
+              }
+            },
+            {
+              "id": "BA-013",
+              "name": "Loopboundcomesfromastoragearraythatcangrow",
+              "shortDescription": {
+                "text": "Loop bound comes from a storage array that can grow"
+              },
+              "fullDescription": {
+                "text": "A loop iterates to the length of a dynamic storage array. Every entry adds gas to the call, and the array only ever grows."
+              },
+              "help": {
+                "text": "The function stops being callable once the array is large enough (denial of service), which can freeze withdrawals.\n\nFix: Use a pull-pattern with an index cursor, cap the array size, or bound the loop per call."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "severity": "Medium",
+                "tags": [
+                  "security",
+                  "solidity"
+                ]
+              }
+            },
+            {
+              "id": "BA-014",
+              "name": "Secretmaterialiscommittedinthesource",
+              "shortDescription": {
+                "text": "Secret material is committed in the source"
+              },
+              "fullDescription": {
+                "text": "A private key, mnemonic or seed phrase is embedded in the contract source."
+              },
+              "help": {
+                "text": "Anyone reading the verified source owns that key. If it is also the deployer, every balance is gone.\n\nFix: Remove the value, rotate the key, and pass secrets in at deploy time from an external signer."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "severity": "Critical",
+                "tags": [
+                  "security",
+                  "solidity"
+                ]
+              }
+            },
+            {
+              "id": "BA-015",
+              "name": "Arbitrarycall:targetandcalldatabothcomefromthecaller",
+              "shortDescription": {
+                "text": "Arbitrary call: target and calldata both come from the caller"
+              },
+              "fullDescription": {
+                "text": "The function takes an address and a `bytes` payload from its arguments and forwards them with `call`. The caller decides what code runs, from this contract's address."
+              },
+              "help": {
+                "text": "Anyone can make the contract call any other contract with its own privileges, including token approvals it holds.\n\nFix: Remove the generic call, or allowlist both the target and the selector, and keep the contract free of value and approvals."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "severity": "Critical",
+                "tags": [
+                  "security",
+                  "solidity"
+                ]
+              }
+            },
+            {
+              "id": "BA-016",
+              "name": "Unsafeintegerdowncast",
+              "shortDescription": {
+                "text": "Unsafe integer downcast"
+              },
+              "fullDescription": {
+                "text": "A 256-bit value (or an arithmetic expression) is cast to a narrower integer. Solidity truncates silently, so a large value wraps to a small one."
+              },
+              "help": {
+                "text": "A balance or amount silently changes value, which breaks accounting and can be farmed.\n\nFix: Use OpenZeppelin SafeCast (`toUint128`, `toUint96`, ...), or check the bound with `require` first."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "severity": "Medium",
+                "tags": [
+                  "security",
+                  "solidity"
+                ]
+              }
+            },
+            {
+              "id": "BA-017",
+              "name": "block.numberusedasaclock(Baseisa2-secondL2)",
+              "shortDescription": {
+                "text": "block.number used as a clock (Base is a 2-second L2)"
+              },
+              "fullDescription": {
+                "text": "Timing is derived from `block.number`. On Base the L2 block number advances roughly every two seconds, and the sequencer controls it, so a constant tuned on Ethereum L1 is wrong here by 6x."
+              },
+              "help": {
+                "text": "Vesting, cooldowns and auction windows fire at the wrong time; the sequencer can also nudge the count.\n\nFix: Use `block.timestamp` (seconds) for elapsed time, or an oracle clock. Keep block.number only where you mean L1 block arithmetic."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "severity": "Medium",
+                "tags": [
+                  "security",
+                  "solidity"
+                ]
+              }
+            },
+            {
+              "id": "BA-018",
+              "name": "ContractacceptsETHbuthasnopathtosenditout",
+              "shortDescription": {
+                "text": "Contract accepts ETH but has no path to send it out"
+              },
+              "fullDescription": {
+                "text": "A payable function or a payable receive/fallback lets ETH in, and no function in the contract ever transfers value out."
+              },
+              "help": {
+                "text": "ETH sent to the contract is stuck forever unless a selfdestruct or a later upgrade moves it.\n\nFix: Add an owner-gated withdraw with a reentrancy guard, or make the contract explicitly non-payable."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "severity": "Medium",
+                "tags": [
+                  "security",
+                  "solidity"
+                ]
+              }
+            },
+            {
+              "id": "BA-019",
+              "name": "Privilegedsetteracceptsthezeroaddress",
+              "shortDescription": {
+                "text": "Privileged setter accepts the zero address"
+              },
+              "fullDescription": {
+                "text": "An address parameter is stored in state with no `address(0)` check."
+              },
+              "help": {
+                "text": "A typo or an empty input zeroes the role, which can lock the contract out of its own admin functions.\n\nFix: Add `require(newValue != address(0), \"zero address\")` before assigning."
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "severity": "Low",
+                "tags": [
+                  "security",
+                  "solidity"
+                ]
+              }
+            },
+            {
+              "id": "BA-020",
+              "name": "Pragmaorlicenceheaderneedsattention",
+              "shortDescription": {
+                "text": "Pragma or licence header needs attention"
+              },
+              "fullDescription": {
+                "text": "The file's compiler pragma or SPDX header does not follow the usual production convention."
+              },
+              "help": {
+                "text": "A floating pragma compiles to different bytecode over time; a missing licence header blocks some verification tooling.\n\nFix: Pin an exact compiler version, keep it at 0.8.x or newer, and add an SPDX identifier."
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "severity": "Info",
+                "tags": [
+                  "security",
+                  "solidity"
+                ]
+              }
+            },
+            {
+              "id": "BA-021",
+              "name": "Ownercanpause,re-price,blacklistorupgrade",
+              "shortDescription": {
+                "text": "Owner can pause, re-price, blacklist or upgrade"
+              },
+              "fullDescription": {
+                "text": "Privileged functions let one key change behaviour that users rely on."
+              },
+              "help": {
+                "text": "Users trust the owner key, not only the code. That is a design decision worth stating in the docs.\n\nFix: Document the powers, put them behind a multisig plus a timelock, and emit an event on every change."
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "severity": "Info",
+                "tags": [
+                  "security",
+                  "solidity"
+                ]
+              }
+            },
+            {
+              "id": "BA-022",
+              "name": "Upgradeablecontracthasnostoragegap",
+              "shortDescription": {
+                "text": "Upgradeable contract has no storage gap"
+              },
+              "fullDescription": {
+                "text": "The contract is upgradeable (Initializable / UUPS / ERC1967) and declares state variables without a reserved `__gap`."
+              },
+              "help": {
+                "text": "Adding a variable in a later version shifts every slot below it and corrupts the proxy's state.\n\nFix: Reserve `uint256[N] private __gap;` sized for future variables, and keep the layout documented."
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "severity": "Low",
+                "tags": [
+                  "security",
+                  "solidity"
+                ]
+              }
+            },
+            {
+              "id": "BA-023",
+              "name": "ETHsentwithtransfer()/send()(2300gas)",
+              "shortDescription": {
+                "text": "ETH sent with transfer() / send() (2300 gas)"
+              },
+              "fullDescription": {
+                "text": "`transfer` and `send` forward a fixed 2300 gas stipend. A recipient with a smart account or a multisig wallet cannot receive it, and the transfer reverts or silently fails."
+              },
+              "help": {
+                "text": "On Base smart accounts are common, so payouts to them break.\n\nFix: Use `(bool ok, ) = to.call{value: amount}(\"\")` plus a reentrancy guard, or Address.sendValue."
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "severity": "Low",
+                "tags": [
+                  "security",
+                  "solidity"
+                ]
+              }
+            },
+            {
+              "id": "BA-024",
+              "name": "ERC20approvechangesanon-zeroallowancedirectly",
+              "shortDescription": {
+                "text": "ERC20 approve changes a non-zero allowance directly"
+              },
+              "fullDescription": {
+                "text": "Allowance is set to a new non-zero value without resetting it to zero first. The classic approve/transferFrom race lets the spender use both the old and the new allowance."
+              },
+              "help": {
+                "text": "A spender watching the mempool can take up to the sum of both allowances.\n\nFix: Use `forceApprove` / `safeIncreaseAllowance`, or set the allowance to zero first."
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "severity": "Low",
+                "tags": [
+                  "security",
+                  "solidity"
+                ]
+              }
+            },
+            {
+              "id": "BA-025",
+              "name": "Swaphasnodeadline",
+              "shortDescription": {
+                "text": "Swap has no deadline"
+              },
+              "fullDescription": {
+                "text": "A swap call passes no `deadline`, so a pending transaction stays valid indefinitely."
+              },
+              "help": {
+                "text": "A transaction held by the sequencer can execute hours later at a price the user never saw.\n\nFix: Pass a caller-supplied deadline (`block.timestamp + 30`) and check it."
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "severity": "Low",
+                "tags": [
+                  "security",
+                  "solidity"
+                ]
+              }
+            },
+            {
+              "id": "BA-026",
+              "name": "Assumesthereceivedamountequalsthesentamount",
+              "shortDescription": {
+                "text": "Assumes the received amount equals the sent amount"
+              },
+              "fullDescription": {
+                "text": "The code compares a balance delta to the requested amount with equality. Fee-on-transfer and rebasing tokens deliver less than requested, so the check reverts or mis-credits."
+              },
+              "help": {
+                "text": "Deposits with such a token fail, or credit more than arrived.\n\nFix: Measure the delta and credit that: `uint256 received = balanceAfter - balanceBefore;`."
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "severity": "Low",
+                "tags": [
+                  "security",
+                  "solidity"
+                ]
+              }
+            },
+            {
+              "id": "BA-027",
+              "name": "Sharepricederivedfromthecontract'stokenbalance",
+              "shortDescription": {
+                "text": "Share price derived from the contract's token balance"
+              },
+              "fullDescription": {
+                "text": "Shares are priced from `balanceOf(address(this))`. Anyone can inflate that balance by transferring tokens in directly, which moves the price without minting shares."
+              },
+              "help": {
+                "text": "First-depositor / donation attack: the attacker donates to skew the ratio and takes the next depositor's funds.\n\nFix: Track internal accounting instead of the live balance, and mint a small dead share amount on the first deposit."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "severity": "Medium",
+                "tags": [
+                  "security",
+                  "solidity"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "BA-001",
+          "level": "error",
+          "message": {
+            "text": "State updated after an external call (reentrancy): External call at body offset 22 precedes the update of `balances` in `deposit`."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "VulnerableBank.sol"
+                },
+                "region": {
+                  "startLine": 34
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "ExampleBank.deposit"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "severity": "High",
+            "confidence": "High"
+          }
+        },
+        {
+          "ruleId": "BA-001",
+          "level": "error",
+          "message": {
+            "text": "State updated after an external call (reentrancy): External call at body offset 118 precedes the update of `balances` in `withdraw`."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "VulnerableBank.sol"
+                },
+                "region": {
+                  "startLine": 43
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "ExampleBank.withdraw"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "severity": "High",
+            "confidence": "High"
+          }
+        },
+        {
+          "ruleId": "BA-004",
+          "level": "error",
+          "message": {
+            "text": "Authorization uses tx.origin: `tx.origin` is the account that started the transaction, not the immediate caller. A phishing contract that calls this one passes the check."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "VulnerableBank.sol"
+                },
+                "region": {
+                  "startLine": 51
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "ExampleBank.rebate"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "severity": "High",
+            "confidence": "High"
+          }
+        },
+        {
+          "ruleId": "BA-008",
+          "level": "error",
+          "message": {
+            "text": "Weak on-chain randomness: Randomness is derived from block attributes (timestamp, number, prevrandao, blockhash). Validators and, on Base, the sequencer see these before the transaction lands."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "VulnerableBank.sol"
+                },
+                "region": {
+                  "startLine": 62
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "ExampleBank.luckyWinner"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "severity": "High",
+            "confidence": "High"
+          }
+        },
+        {
+          "ruleId": "BA-002",
+          "level": "error",
+          "message": {
+            "text": "Privileged function is callable by anyone: A state-changing function with a privileged name (setter, mint, pause, withdraw, upgrade) is public or external and contains no caller check and no access-control modifier."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "VulnerableBank.sol"
+                },
+                "region": {
+                  "startLine": 24
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "ExampleBank.setOracle"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "severity": "High",
+            "confidence": "Medium"
+          }
+        },
+        {
+          "ruleId": "BA-002",
+          "level": "error",
+          "message": {
+            "text": "Privileged function is callable by anyone: A state-changing function with a privileged name (setter, mint, pause, withdraw, upgrade) is public or external and contains no caller check and no access-control modifier."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "VulnerableBank.sol"
+                },
+                "region": {
+                  "startLine": 28
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "ExampleBank.setFee"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "severity": "High",
+            "confidence": "Medium"
+          }
+        },
+        {
+          "ruleId": "BA-020",
+          "level": "warning",
+          "message": {
+            "text": "Pre-0.8 compiler: arithmetic does not revert on overflow: The file's compiler pragma or SPDX header does not follow the usual production convention."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "VulnerableBank.sol"
+                },
+                "region": {
+                  "startLine": 2
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "IERC20."
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "severity": "Medium",
+            "confidence": "High"
+          }
+        },
+        {
+          "ruleId": "BA-003",
+          "level": "warning",
+          "message": {
+            "text": "Return value of a low-level call is ignored: `call` / `send` return a success flag instead of reverting. The flag is not checked, so a failed transfer continues as if it had succeeded."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "VulnerableBank.sol"
+                },
+                "region": {
+                  "startLine": 42
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "ExampleBank.withdraw"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "severity": "Medium",
+            "confidence": "High"
+          }
+        },
+        {
+          "ruleId": "BA-013",
+          "level": "warning",
+          "message": {
+            "text": "Loop bound comes from a storage array that can grow: A loop iterates to the length of a dynamic storage array. Every entry adds gas to the call, and the array only ever grows."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "VulnerableBank.sol"
+                },
+                "region": {
+                  "startLine": 56
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "ExampleBank.sweep"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "severity": "Medium",
+            "confidence": "Medium"
+          }
+        },
+        {
+          "ruleId": "BA-019",
+          "level": "note",
+          "message": {
+            "text": "Privileged setter accepts the zero address: An address parameter is stored in state with no `address(0)` check."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "VulnerableBank.sol"
+                },
+                "region": {
+                  "startLine": 24
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "ExampleBank.setOracle"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "severity": "Low",
+            "confidence": "Medium"
+          }
+        },
+        {
+          "ruleId": "BA-023",
+          "level": "note",
+          "message": {
+            "text": "ETH sent with transfer() / send() (2300 gas): `transfer` and `send` forward a fixed 2300 gas stipend. A recipient with a smart account or a multisig wallet cannot receive it, and the transfer reverts or silently fails."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "VulnerableBank.sol"
+                },
+                "region": {
+                  "startLine": 52
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "ExampleBank.rebate"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "severity": "Low",
+            "confidence": "Medium"
+          }
+        },
+        {
+          "ruleId": "BA-020",
+          "level": "note",
+          "message": {
+            "text": "Floating pragma: The file's compiler pragma or SPDX header does not follow the usual production convention."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "VulnerableBank.sol"
+                },
+                "region": {
+                  "startLine": 2
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "IERC20."
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "severity": "Info",
+            "confidence": "High"
+          }
+        }
+      ],
+      "invocations": [
+        {
+          "executionSuccessful": true,
+          "endTimeUtc": "2026-12-24T04:44:10Z",
+          "workingDirectory": {
+            "uri": "."
+          }
+        }
+      ]
+    }
+  ]
+}

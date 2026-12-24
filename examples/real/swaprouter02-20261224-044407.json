@@ -1,0 +1,423 @@
+{
+  "tool": "base-contract-auditor",
+  "toolVersion": "1.0.0",
+  "generatedAt": "2026-12-24T04:44:07Z",
+  "target": {
+    "kind": "address",
+    "chainId": 8453,
+    "chain": "Base",
+    "label": "swaprouter02",
+    "address": "0x2626664c2603336E57B271c5C0b26F421741e481",
+    "verified": true,
+    "verificationSource": "sourcify",
+    "compiler": "0.7.6+commit.7338295f",
+    "proxy": {
+      "isProxy": false,
+      "proxyType": null,
+      "implementations": []
+    }
+  },
+  "sourceFiles": [
+    "_openzeppelin/contracts/cryptography/ECDSA.sol",
+    "_openzeppelin/contracts/drafts/EIP712.sol",
+    "_openzeppelin/contracts/drafts/ERC20Permit.sol",
+    "_openzeppelin/contracts/drafts/IERC20Permit.sol",
+    "_openzeppelin/contracts/introspection/IERC165.sol",
+    "_openzeppelin/contracts/math/SafeMath.sol",
+    "_openzeppelin/contracts/token/ERC20/ERC20.sol",
+    "_openzeppelin/contracts/token/ERC20/IERC20.sol",
+    "_openzeppelin/contracts/token/ERC721/IERC721.sol",
+    "_openzeppelin/contracts/token/ERC721/IERC721Enumerable.sol",
+    "_openzeppelin/contracts/token/ERC721/IERC721Metadata.sol",
+    "_openzeppelin/contracts/utils/Context.sol",
+    "_openzeppelin/contracts/utils/Counters.sol",
+    "_uniswap/v2-core/contracts/interfaces/IUniswapV2Callee.sol",
+    "_uniswap/v2-core/contracts/interfaces/IUniswapV2Pair.sol",
+    "_uniswap/v3-core/contracts/interfaces/IUniswapV3Pool.sol",
+    "_uniswap/v3-core/contracts/interfaces/callback/IUniswapV3SwapCallback.sol",
+    "_uniswap/v3-core/contracts/interfaces/pool/IUniswapV3PoolActions.sol",
+    "_uniswap/v3-core/contracts/interfaces/pool/IUniswapV3PoolDerivedState.sol",
+    "_uniswap/v3-core/contracts/interfaces/pool/IUniswapV3PoolEvents.sol",
+    "_uniswap/v3-core/contracts/interfaces/pool/IUniswapV3PoolImmutables.sol",
+    "_uniswap/v3-core/contracts/interfaces/pool/IUniswapV3PoolOwnerActions.sol",
+    "_uniswap/v3-core/contracts/interfaces/pool/IUniswapV3PoolState.sol",
+    "_uniswap/v3-core/contracts/libraries/BitMath.sol",
+    "_uniswap/v3-core/contracts/libraries/FullMath.sol",
+    "_uniswap/v3-core/contracts/libraries/LowGasSafeMath.sol",
+    "_uniswap/v3-core/contracts/libraries/SafeCast.sol",
+    "_uniswap/v3-core/contracts/libraries/TickBitmap.sol",
+    "_uniswap/v3-core/contracts/libraries/TickMath.sol",
+    "_uniswap/v3-periphery/contracts/base/BlockTimestamp.sol",
+    "_uniswap/v3-periphery/contracts/base/Multicall.sol",
+    "_uniswap/v3-periphery/contracts/base/PeripheryImmutableState.sol",
+    "_uniswap/v3-periphery/contracts/base/PeripheryPayments.sol",
+    "_uniswap/v3-periphery/contracts/base/PeripheryPaymentsWithFee.sol",
+    "_uniswap/v3-periphery/contracts/base/PeripheryValidation.sol",
+    "_uniswap/v3-periphery/contracts/base/SelfPermit.sol",
+    "_uniswap/v3-periphery/contracts/interfaces/IERC721Permit.sol",
+    "_uniswap/v3-periphery/contracts/interfaces/IMulticall.sol",
+    "_uniswap/v3-periphery/contracts/interfaces/INonfungiblePositionManager.sol",
+    "_uniswap/v3-periphery/contracts/interfaces/IPeripheryImmutableState.sol",
+    "_uniswap/v3-periphery/contracts/interfaces/IPeripheryPayments.sol",
+    "_uniswap/v3-periphery/contracts/interfaces/IPeripheryPaymentsWithFee.sol",
+    "_uniswap/v3-periphery/contracts/interfaces/IPoolInitializer.sol",
+    "_uniswap/v3-periphery/contracts/interfaces/ISelfPermit.sol",
+    "_uniswap/v3-periphery/contracts/interfaces/external/IERC20PermitAllowed.sol",
+    "_uniswap/v3-periphery/contracts/interfaces/external/IWETH9.sol",
+    "_uniswap/v3-periphery/contracts/libraries/BytesLib.sol",
+    "_uniswap/v3-periphery/contracts/libraries/CallbackValidation.sol",
+    "_uniswap/v3-periphery/contracts/libraries/OracleLibrary.sol",
+    "_uniswap/v3-periphery/contracts/libraries/Path.sol",
+    "_uniswap/v3-periphery/contracts/libraries/PoolAddress.sol",
+    "_uniswap/v3-periphery/contracts/libraries/TransferHelper.sol",
+    "SwapRouter02.sol",
+    "V2SwapRouter.sol",
+    "V3SwapRouter.sol",
+    "base/ApproveAndCall.sol",
+    "base/ImmutableState.sol",
+    "base/MulticallExtended.sol",
+    "base/OracleSlippage.sol",
+    "base/PeripheryPaymentsExtended.sol",
+    "base/PeripheryPaymentsWithFeeExtended.sol",
+    "base/PeripheryValidationExtended.sol",
+    "contracts/SwapRouter02.sol",
+    "contracts/V2SwapRouter.sol",
+    "contracts/V3SwapRouter.sol",
+    "contracts/base/ApproveAndCall.sol",
+    "contracts/base/ImmutableState.sol",
+    "contracts/base/MulticallExtended.sol",
+    "contracts/base/OracleSlippage.sol",
+    "contracts/base/PeripheryPaymentsExtended.sol",
+    "contracts/base/PeripheryPaymentsWithFeeExtended.sol",
+    "contracts/base/PeripheryValidationExtended.sol",
+    "contracts/interfaces/IApproveAndCall.sol",
+    "contracts/interfaces/IImmutableState.sol",
+    "contracts/interfaces/IMixedRouteQuoterV1.sol",
+    "contracts/interfaces/IMulticallExtended.sol",
+    "contracts/interfaces/IOracleSlippage.sol",
+    "contracts/interfaces/IPeripheryPaymentsExtended.sol",
+    "contracts/interfaces/IPeripheryPaymentsWithFeeExtended.sol",
+    "contracts/interfaces/IQuoter.sol",
+    "contracts/interfaces/IQuoterV2.sol",
+    "contracts/interfaces/ISwapRouter02.sol",
+    "contracts/interfaces/ITokenValidator.sol",
+    "contracts/interfaces/IV2SwapRouter.sol",
+    "contracts/interfaces/IV3SwapRouter.sol",
+    "contracts/lens/MixedRouteQuoterV1.sol",
+    "contracts/lens/Quoter.sol",
+    "contracts/lens/QuoterV2.sol",
+    "contracts/lens/TokenValidator.sol",
+    "contracts/libraries/Constants.sol",
+    "contracts/libraries/PoolTicksCounter.sol",
+    "contracts/libraries/UniswapV2Library.sol",
+    "contracts/test/ImmutableStateTest.sol",
+    "contracts/test/MockTimeSwapRouter.sol",
+    "contracts/test/OracleSlippageTest.sol",
+    "contracts/test/PoolTicksCounterTest.sol",
+    "contracts/test/TestERC20.sol",
+    "contracts/test/TestMulticallExtended.sol",
+    "contracts/test/TestUniswapV3Callee.sol",
+    "interfaces/IApproveAndCall.sol",
+    "interfaces/IImmutableState.sol",
+    "interfaces/IMulticallExtended.sol",
+    "interfaces/IOracleSlippage.sol",
+    "interfaces/IPeripheryPaymentsExtended.sol",
+    "interfaces/IPeripheryPaymentsWithFeeExtended.sol",
+    "interfaces/ISwapRouter02.sol",
+    "interfaces/IV2SwapRouter.sol",
+    "interfaces/IV3SwapRouter.sol",
+    "libraries/Constants.sol",
+    "libraries/UniswapV2Library.sol",
+    "src/pkgs/v3-core/contracts/libraries/FullMath.sol",
+    "src/pkgs/v3-core/contracts/libraries/TickMath.sol",
+    "src/pkgs/v3-periphery/contracts/interfaces/INonfungiblePositionManager.sol"
+  ],
+  "detectorsRun": 27,
+  "summary": {
+    "findings": 14,
+    "bySeverity": {
+      "Info": 2,
+      "Low": 9,
+      "Medium": 3,
+      "High": 0,
+      "Critical": 0
+    },
+    "riskScore": 24,
+    "highestSeverity": "Medium"
+  },
+  "findings": [
+    {
+      "detector": "BA-020",
+      "title": "Pre-0.8 compiler: arithmetic does not revert on overflow",
+      "severity": "Medium",
+      "confidence": "High",
+      "location": {
+        "path": "_openzeppelin/contracts/cryptography/ECDSA.sol",
+        "line": 3,
+        "contract": "ECDSA",
+        "function": ""
+      },
+      "snippet": "pragma solidity ^0.7.0;",
+      "description": "The file's compiler pragma or SPDX header does not follow the usual production convention.",
+      "impact": "A floating pragma compiles to different bytecode over time; a missing licence header blocks some verification tooling.",
+      "recommendation": "Pin an exact compiler version, keep it at 0.8.x or newer, and add an SPDX identifier.",
+      "references": [
+        "SWC-103",
+        "https://swcregistry.io/docs/SWC-103"
+      ]
+    },
+    {
+      "detector": "BA-003",
+      "title": "Return value of a low-level call is ignored",
+      "severity": "Medium",
+      "confidence": "High",
+      "location": {
+        "path": "contracts/lens/TokenValidator.sol",
+        "line": 73,
+        "contract": "TokenValidator",
+        "function": "_validate"
+      },
+      "snippet": "(, bytes memory returnData) = address(pairAddress).call(abi.encodeWithSelector(IUniswapV2Pair.token0.selector));",
+      "description": "`call` / `send` return a success flag instead of reverting. The flag is not checked, so a failed transfer continues as if it had succeeded.",
+      "impact": "Accounting drifts from reality: users are credited for funds that never moved.",
+      "recommendation": "Wrap the call in `require(success, \"...\")`, or use Address.sendValue / SafeERC20.",
+      "references": [
+        "SWC-104",
+        "https://swcregistry.io/docs/SWC-104"
+      ]
+    },
+    {
+      "detector": "BA-016",
+      "title": "Unsafe integer downcast",
+      "severity": "Medium",
+      "confidence": "Medium",
+      "location": {
+        "path": "_uniswap/v3-periphery/contracts/libraries/OracleLibrary.sol",
+        "line": 123,
+        "contract": "OracleLibrary",
+        "function": "getBlockStartingTickAndLiquidity"
+      },
+      "snippet": "(uint192(secondsPerLiquidityCumulativeX128 - prevSecondsPerLiquidityCumulativeX128) << 32)",
+      "description": "A 256-bit value (or an arithmetic expression) is cast to a narrower integer. Solidity truncates silently, so a large value wraps to a small one.",
+      "impact": "A balance or amount silently changes value, which breaks accounting and can be farmed.",
+      "recommendation": "Use OpenZeppelin SafeCast (`toUint128`, `toUint96`, ...), or check the bound with `require` first.",
+      "references": [
+        "https://docs.openzeppelin.com/contracts/4.x/api/utils#SafeCast"
+      ]
+    },
+    {
+      "detector": "BA-025",
+      "title": "Swap has no deadline",
+      "severity": "Low",
+      "confidence": "Medium",
+      "location": {
+        "path": "V2SwapRouter.sol",
+        "line": 21,
+        "contract": "V2SwapRouter",
+        "function": "_swap"
+      },
+      "snippet": "function _swap(address[] memory path, address _to) private {",
+      "description": "A swap call passes no `deadline`, so a pending transaction stays valid indefinitely.",
+      "impact": "A transaction held by the sequencer can execute hours later at a price the user never saw.",
+      "recommendation": "Pass a caller-supplied deadline (`block.timestamp + 30`) and check it.",
+      "references": [
+        "https://solodit.xyz/issues"
+      ]
+    },
+    {
+      "detector": "BA-025",
+      "title": "Swap has no deadline",
+      "severity": "Low",
+      "confidence": "Medium",
+      "location": {
+        "path": "V3SwapRouter.sol",
+        "line": 77,
+        "contract": "V3SwapRouter",
+        "function": "exactInputInternal"
+      },
+      "snippet": "function exactInputInternal(",
+      "description": "A swap call passes no `deadline`, so a pending transaction stays valid indefinitely.",
+      "impact": "A transaction held by the sequencer can execute hours later at a price the user never saw.",
+      "recommendation": "Pass a caller-supplied deadline (`block.timestamp + 30`) and check it.",
+      "references": [
+        "https://solodit.xyz/issues"
+      ]
+    },
+    {
+      "detector": "BA-025",
+      "title": "Swap has no deadline",
+      "severity": "Low",
+      "confidence": "Medium",
+      "location": {
+        "path": "contracts/V2SwapRouter.sol",
+        "line": 21,
+        "contract": "V2SwapRouter",
+        "function": "_swap"
+      },
+      "snippet": "function _swap(address[] memory path, address _to) private {",
+      "description": "A swap call passes no `deadline`, so a pending transaction stays valid indefinitely.",
+      "impact": "A transaction held by the sequencer can execute hours later at a price the user never saw.",
+      "recommendation": "Pass a caller-supplied deadline (`block.timestamp + 30`) and check it.",
+      "references": [
+        "https://solodit.xyz/issues"
+      ]
+    },
+    {
+      "detector": "BA-025",
+      "title": "Swap has no deadline",
+      "severity": "Low",
+      "confidence": "Medium",
+      "location": {
+        "path": "contracts/V3SwapRouter.sol",
+        "line": 77,
+        "contract": "V3SwapRouter",
+        "function": "exactInputInternal"
+      },
+      "snippet": "function exactInputInternal(",
+      "description": "A swap call passes no `deadline`, so a pending transaction stays valid indefinitely.",
+      "impact": "A transaction held by the sequencer can execute hours later at a price the user never saw.",
+      "recommendation": "Pass a caller-supplied deadline (`block.timestamp + 30`) and check it.",
+      "references": [
+        "https://solodit.xyz/issues"
+      ]
+    },
+    {
+      "detector": "BA-025",
+      "title": "Swap has no deadline",
+      "severity": "Low",
+      "confidence": "Medium",
+      "location": {
+        "path": "contracts/lens/MixedRouteQuoterV1.sol",
+        "line": 142,
+        "contract": "MixedRouteQuoterV1",
+        "function": "quoteExactInputSingleV3"
+      },
+      "snippet": "function quoteExactInputSingleV3(QuoteExactInputSingleV3Params memory params)",
+      "description": "A swap call passes no `deadline`, so a pending transaction stays valid indefinitely.",
+      "impact": "A transaction held by the sequencer can execute hours later at a price the user never saw.",
+      "recommendation": "Pass a caller-supplied deadline (`block.timestamp + 30`) and check it.",
+      "references": [
+        "https://solodit.xyz/issues"
+      ]
+    },
+    {
+      "detector": "BA-025",
+      "title": "Swap has no deadline",
+      "severity": "Low",
+      "confidence": "Medium",
+      "location": {
+        "path": "contracts/lens/Quoter.sol",
+        "line": 81,
+        "contract": "Quoter",
+        "function": "quoteExactInputSingle"
+      },
+      "snippet": "function quoteExactInputSingle(",
+      "description": "A swap call passes no `deadline`, so a pending transaction stays valid indefinitely.",
+      "impact": "A transaction held by the sequencer can execute hours later at a price the user never saw.",
+      "recommendation": "Pass a caller-supplied deadline (`block.timestamp + 30`) and check it.",
+      "references": [
+        "https://solodit.xyz/issues"
+      ]
+    },
+    {
+      "detector": "BA-025",
+      "title": "Swap has no deadline",
+      "severity": "Low",
+      "confidence": "Medium",
+      "location": {
+        "path": "contracts/lens/QuoterV2.sol",
+        "line": 123,
+        "contract": "QuoterV2",
+        "function": "quoteExactInputSingle"
+      },
+      "snippet": "function quoteExactInputSingle(QuoteExactInputSingleParams memory params)",
+      "description": "A swap call passes no `deadline`, so a pending transaction stays valid indefinitely.",
+      "impact": "A transaction held by the sequencer can execute hours later at a price the user never saw.",
+      "recommendation": "Pass a caller-supplied deadline (`block.timestamp + 30`) and check it.",
+      "references": [
+        "https://solodit.xyz/issues"
+      ]
+    },
+    {
+      "detector": "BA-025",
+      "title": "Swap has no deadline",
+      "severity": "Low",
+      "confidence": "Medium",
+      "location": {
+        "path": "contracts/lens/TokenValidator.sol",
+        "line": 60,
+        "contract": "TokenValidator",
+        "function": "_validate"
+      },
+      "snippet": "function _validate(",
+      "description": "A swap call passes no `deadline`, so a pending transaction stays valid indefinitely.",
+      "impact": "A transaction held by the sequencer can execute hours later at a price the user never saw.",
+      "recommendation": "Pass a caller-supplied deadline (`block.timestamp + 30`) and check it.",
+      "references": [
+        "https://solodit.xyz/issues"
+      ]
+    },
+    {
+      "detector": "BA-025",
+      "title": "Swap has no deadline",
+      "severity": "Low",
+      "confidence": "Medium",
+      "location": {
+        "path": "contracts/test/TestUniswapV3Callee.sol",
+        "line": 12,
+        "contract": "TestUniswapV3Callee",
+        "function": "swapExact0For1"
+      },
+      "snippet": "function swapExact0For1(",
+      "description": "A swap call passes no `deadline`, so a pending transaction stays valid indefinitely.",
+      "impact": "A transaction held by the sequencer can execute hours later at a price the user never saw.",
+      "recommendation": "Pass a caller-supplied deadline (`block.timestamp + 30`) and check it.",
+      "references": [
+        "https://solodit.xyz/issues"
+      ]
+    },
+    {
+      "detector": "BA-020",
+      "title": "Floating pragma",
+      "severity": "Info",
+      "confidence": "High",
+      "location": {
+        "path": "_openzeppelin/contracts/cryptography/ECDSA.sol",
+        "line": 3,
+        "contract": "ECDSA",
+        "function": ""
+      },
+      "snippet": "pragma solidity ^0.7.0;",
+      "description": "The file's compiler pragma or SPDX header does not follow the usual production convention.",
+      "impact": "A floating pragma compiles to different bytecode over time; a missing licence header blocks some verification tooling.",
+      "recommendation": "Pin an exact compiler version, keep it at 0.8.x or newer, and add an SPDX identifier.",
+      "references": [
+        "SWC-103",
+        "https://swcregistry.io/docs/SWC-103"
+      ]
+    },
+    {
+      "detector": "BA-020",
+      "title": "Missing SPDX licence identifier",
+      "severity": "Info",
+      "confidence": "High",
+      "location": {
+        "path": "_uniswap/v2-core/contracts/interfaces/IUniswapV2Callee.sol",
+        "line": 1,
+        "contract": "IUniswapV2Callee",
+        "function": ""
+      },
+      "snippet": "pragma solidity >=0.5.0;",
+      "description": "The file's compiler pragma or SPDX header does not follow the usual production convention.",
+      "impact": "A floating pragma compiles to different bytecode over time; a missing licence header blocks some verification tooling.",
+      "recommendation": "Pin an exact compiler version, keep it at 0.8.x or newer, and add an SPDX identifier.",
+      "references": [
+        "SWC-103",
+        "https://swcregistry.io/docs/SWC-103"
+      ]
+    }
+  ],
+  "notes": [
+    "123 duplicate source paths collapsed (the explorer returned the same file under several prefixes)"
+  ]
+}

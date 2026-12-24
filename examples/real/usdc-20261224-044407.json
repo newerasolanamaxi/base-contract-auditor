@@ -1,0 +1,208 @@
+{
+  "tool": "base-contract-auditor",
+  "toolVersion": "1.0.0",
+  "generatedAt": "2026-12-24T04:44:07Z",
+  "target": {
+    "kind": "address",
+    "chainId": 8453,
+    "chain": "Base",
+    "label": "usdc",
+    "address": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+    "verified": true,
+    "verificationSource": "sourcify",
+    "compiler": "0.6.12+commit.27d51765",
+    "proxy": {
+      "isProxy": true,
+      "proxyType": "ZeppelinOSProxy",
+      "implementations": [
+        {
+          "address": "0x2Ce6311ddAE708829bc0784C967b7d77D19FD779",
+          "name": "FiatTokenV2_2"
+        }
+      ]
+    }
+  },
+  "sourceFiles": [
+    "Users/lnguyen/circle/centre-tokens/contracts/upgradeability/AdminUpgradeabilityProxy.sol",
+    "Users/lnguyen/circle/centre-tokens/contracts/upgradeability/Proxy.sol",
+    "Users/lnguyen/circle/centre-tokens/contracts/upgradeability/UpgradeabilityProxy.sol",
+    "Users/lnguyen/circle/centre-tokens/contracts/v1/FiatTokenProxy.sol",
+    "_openzeppelin/contracts/utils/Address.sol",
+    "implementation/Users/aloysius.chan/Repositories/circlefin/stablecoin-evm-private-usdc-mainnet-base/contracts/interface/IERC1271.sol",
+    "implementation/Users/aloysius.chan/Repositories/circlefin/stablecoin-evm-private-usdc-mainnet-base/contracts/util/ECRecover.sol",
+    "implementation/Users/aloysius.chan/Repositories/circlefin/stablecoin-evm-private-usdc-mainnet-base/contracts/util/EIP712.sol",
+    "implementation/Users/aloysius.chan/Repositories/circlefin/stablecoin-evm-private-usdc-mainnet-base/contracts/util/MessageHashUtils.sol",
+    "implementation/Users/aloysius.chan/Repositories/circlefin/stablecoin-evm-private-usdc-mainnet-base/contracts/util/SignatureChecker.sol",
+    "implementation/Users/aloysius.chan/Repositories/circlefin/stablecoin-evm-private-usdc-mainnet-base/contracts/v1.1/FiatTokenV1_1.sol",
+    "implementation/Users/aloysius.chan/Repositories/circlefin/stablecoin-evm-private-usdc-mainnet-base/contracts/v1.1/Rescuable.sol",
+    "implementation/Users/aloysius.chan/Repositories/circlefin/stablecoin-evm-private-usdc-mainnet-base/contracts/v1/AbstractFiatTokenV1.sol",
+    "implementation/Users/aloysius.chan/Repositories/circlefin/stablecoin-evm-private-usdc-mainnet-base/contracts/v1/Blacklistable.sol",
+    "implementation/Users/aloysius.chan/Repositories/circlefin/stablecoin-evm-private-usdc-mainnet-base/contracts/v1/FiatTokenV1.sol",
+    "implementation/Users/aloysius.chan/Repositories/circlefin/stablecoin-evm-private-usdc-mainnet-base/contracts/v1/Ownable.sol",
+    "implementation/Users/aloysius.chan/Repositories/circlefin/stablecoin-evm-private-usdc-mainnet-base/contracts/v1/Pausable.sol",
+    "implementation/Users/aloysius.chan/Repositories/circlefin/stablecoin-evm-private-usdc-mainnet-base/contracts/v2/AbstractFiatTokenV2.sol",
+    "implementation/Users/aloysius.chan/Repositories/circlefin/stablecoin-evm-private-usdc-mainnet-base/contracts/v2/EIP2612.sol",
+    "implementation/Users/aloysius.chan/Repositories/circlefin/stablecoin-evm-private-usdc-mainnet-base/contracts/v2/EIP3009.sol",
+    "implementation/Users/aloysius.chan/Repositories/circlefin/stablecoin-evm-private-usdc-mainnet-base/contracts/v2/EIP712Domain.sol",
+    "implementation/Users/aloysius.chan/Repositories/circlefin/stablecoin-evm-private-usdc-mainnet-base/contracts/v2/FiatTokenV2.sol",
+    "implementation/Users/aloysius.chan/Repositories/circlefin/stablecoin-evm-private-usdc-mainnet-base/contracts/v2/FiatTokenV2_1.sol",
+    "implementation/Users/aloysius.chan/Repositories/circlefin/stablecoin-evm-private-usdc-mainnet-base/contracts/v2/FiatTokenV2_2.sol",
+    "implementation/_openzeppelin/contracts/math/SafeMath.sol",
+    "implementation/_openzeppelin/contracts/token/ERC20/IERC20.sol",
+    "implementation/_openzeppelin/contracts/token/ERC20/SafeERC20.sol",
+    "implementation/_openzeppelin/contracts/utils/Address.sol"
+  ],
+  "detectorsRun": 27,
+  "summary": {
+    "findings": 7,
+    "bySeverity": {
+      "Info": 5,
+      "Low": 1,
+      "Medium": 1,
+      "High": 0,
+      "Critical": 0
+    },
+    "riskScore": 6,
+    "highestSeverity": "Medium"
+  },
+  "findings": [
+    {
+      "detector": "BA-020",
+      "title": "Pre-0.8 compiler: arithmetic does not revert on overflow",
+      "severity": "Medium",
+      "confidence": "High",
+      "location": {
+        "path": "Users/lnguyen/circle/centre-tokens/contracts/upgradeability/AdminUpgradeabilityProxy.sol",
+        "line": 25,
+        "contract": "AdminUpgradeabilityProxy",
+        "function": ""
+      },
+      "snippet": "pragma solidity 0.6.12;",
+      "description": "The file's compiler pragma or SPDX header does not follow the usual production convention.",
+      "impact": "A floating pragma compiles to different bytecode over time; a missing licence header blocks some verification tooling.",
+      "recommendation": "Pin an exact compiler version, keep it at 0.8.x or newer, and add an SPDX identifier.",
+      "references": [
+        "SWC-103",
+        "https://swcregistry.io/docs/SWC-103"
+      ]
+    },
+    {
+      "detector": "BA-019",
+      "title": "Privileged setter accepts the zero address",
+      "severity": "Low",
+      "confidence": "Medium",
+      "location": {
+        "path": "implementation/Users/aloysius.chan/Repositories/circlefin/stablecoin-evm-private-usdc-mainnet-base/contracts/v1/Ownable.sol",
+        "line": 66,
+        "contract": "Ownable",
+        "function": "setOwner"
+      },
+      "snippet": "function setOwner(address newOwner) internal {",
+      "description": "An address parameter is stored in state with no `address(0)` check.",
+      "impact": "A typo or an empty input zeroes the role, which can lock the contract out of its own admin functions.",
+      "recommendation": "Add `require(newValue != address(0), \"zero address\")` before assigning.",
+      "references": [
+        "https://solodit.xyz/issues"
+      ]
+    },
+    {
+      "detector": "BA-021",
+      "title": "Owner can pause, re-price, blacklist or upgrade",
+      "severity": "Info",
+      "confidence": "High",
+      "location": {
+        "path": "Users/lnguyen/circle/centre-tokens/contracts/upgradeability/AdminUpgradeabilityProxy.sol",
+        "line": 37,
+        "contract": "AdminUpgradeabilityProxy",
+        "function": ""
+      },
+      "snippet": "contract AdminUpgradeabilityProxy is UpgradeabilityProxy {",
+      "description": "Privileged functions: upgradeTo, upgradeToAndCall.",
+      "impact": "Users trust the owner key, not only the code. That is a design decision worth stating in the docs.",
+      "recommendation": "Document the powers, put them behind a multisig plus a timelock, and emit an event on every change.",
+      "references": [
+        "https://solodit.xyz/issues"
+      ]
+    },
+    {
+      "detector": "BA-020",
+      "title": "Floating pragma",
+      "severity": "Info",
+      "confidence": "High",
+      "location": {
+        "path": "_openzeppelin/contracts/utils/Address.sol",
+        "line": 3,
+        "contract": "Address",
+        "function": ""
+      },
+      "snippet": "pragma solidity ^0.6.2;",
+      "description": "The file's compiler pragma or SPDX header does not follow the usual production convention.",
+      "impact": "A floating pragma compiles to different bytecode over time; a missing licence header blocks some verification tooling.",
+      "recommendation": "Pin an exact compiler version, keep it at 0.8.x or newer, and add an SPDX identifier.",
+      "references": [
+        "SWC-103",
+        "https://swcregistry.io/docs/SWC-103"
+      ]
+    },
+    {
+      "detector": "BA-021",
+      "title": "Owner can pause, re-price, blacklist or upgrade",
+      "severity": "Info",
+      "confidence": "High",
+      "location": {
+        "path": "implementation/Users/aloysius.chan/Repositories/circlefin/stablecoin-evm-private-usdc-mainnet-base/contracts/v1/Blacklistable.sol",
+        "line": 27,
+        "contract": "Blacklistable",
+        "function": ""
+      },
+      "snippet": "abstract contract Blacklistable is Ownable {",
+      "description": "Privileged functions: blacklist, unBlacklist, updateBlacklister.",
+      "impact": "Users trust the owner key, not only the code. That is a design decision worth stating in the docs.",
+      "recommendation": "Document the powers, put them behind a multisig plus a timelock, and emit an event on every change.",
+      "references": [
+        "https://solodit.xyz/issues"
+      ]
+    },
+    {
+      "detector": "BA-021",
+      "title": "Owner can pause, re-price, blacklist or upgrade",
+      "severity": "Info",
+      "confidence": "High",
+      "location": {
+        "path": "implementation/Users/aloysius.chan/Repositories/circlefin/stablecoin-evm-private-usdc-mainnet-base/contracts/v1/FiatTokenV1.sol",
+        "line": 31,
+        "contract": "FiatTokenV1",
+        "function": ""
+      },
+      "snippet": "contract FiatTokenV1 is AbstractFiatTokenV1, Ownable, Pausable, Blacklistable {",
+      "description": "Privileged functions: configureMinter, mint, removeMinter, updateMasterMinter.",
+      "impact": "Users trust the owner key, not only the code. That is a design decision worth stating in the docs.",
+      "recommendation": "Document the powers, put them behind a multisig plus a timelock, and emit an event on every change.",
+      "references": [
+        "https://solodit.xyz/issues"
+      ]
+    },
+    {
+      "detector": "BA-021",
+      "title": "Owner can pause, re-price, blacklist or upgrade",
+      "severity": "Info",
+      "confidence": "High",
+      "location": {
+        "path": "implementation/Users/aloysius.chan/Repositories/circlefin/stablecoin-evm-private-usdc-mainnet-base/contracts/v1/Pausable.sol",
+        "line": 43,
+        "contract": "Pausable",
+        "function": ""
+      },
+      "snippet": "contract Pausable is Ownable {",
+      "description": "Privileged functions: pause, unpause, updatePauser.",
+      "impact": "Users trust the owner key, not only the code. That is a design decision worth stating in the docs.",
+      "recommendation": "Document the powers, put them behind a multisig plus a timelock, and emit an event on every change.",
+      "references": [
+        "https://solodit.xyz/issues"
+      ]
+    }
+  ],
+  "notes": [
+    "proxy followed: implementation 0x2Ce6311ddAE708829bc0784C967b7d77D19FD779 included"
+  ]
+}

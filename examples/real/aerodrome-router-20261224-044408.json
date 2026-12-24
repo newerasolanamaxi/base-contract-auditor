@@ -1,0 +1,172 @@
+{
+  "tool": "base-contract-auditor",
+  "toolVersion": "1.0.0",
+  "generatedAt": "2026-12-24T04:44:08Z",
+  "target": {
+    "kind": "address",
+    "chainId": 8453,
+    "chain": "Base",
+    "label": "aerodrome-router",
+    "address": "0xcF77a3Ba9A5CA399B7c97c74d54e5b1Beb874E43",
+    "verified": true,
+    "verificationSource": "sourcify",
+    "compiler": "0.8.19+commit.7dd6d404",
+    "proxy": {
+      "isProxy": false,
+      "proxyType": null,
+      "implementations": []
+    }
+  },
+  "sourceFiles": [
+    "Router.sol"
+  ],
+  "detectorsRun": 27,
+  "summary": {
+    "findings": 7,
+    "bySeverity": {
+      "Info": 0,
+      "Low": 4,
+      "Medium": 0,
+      "High": 3,
+      "Critical": 0
+    },
+    "riskScore": 49,
+    "highestSeverity": "High"
+  },
+  "findings": [
+    {
+      "detector": "BA-009",
+      "title": "Price taken from AMM spot reserves",
+      "severity": "High",
+      "confidence": "Medium",
+      "location": {
+        "path": "Router.sol",
+        "line": 2274,
+        "contract": "Router",
+        "function": "quoteAddLiquidity"
+      },
+      "snippet": "(reserveA, reserveB) = getReserves(tokenA, tokenB, stable, _factory);",
+      "description": "The contract prices assets from the instantaneous reserves of a pool (getReserves / slot0). Those values are movable inside a single transaction.",
+      "impact": "A flash loan can push the price, hit this function, and unwind in one block.",
+      "recommendation": "Use a manipulation-resistant feed: Chainlink on Base, or a TWAP with a meaningful window.",
+      "references": [
+        "https://docs.uniswap.org/contracts/v2/guides/smart-contract-integration/building-an-oracle"
+      ]
+    },
+    {
+      "detector": "BA-009",
+      "title": "Price taken from AMM spot reserves",
+      "severity": "High",
+      "confidence": "Medium",
+      "location": {
+        "path": "Router.sol",
+        "line": 2306,
+        "contract": "Router",
+        "function": "quoteRemoveLiquidity"
+      },
+      "snippet": "(uint256 reserveA, uint256 reserveB) = getReserves(tokenA, tokenB, stable, _factory);",
+      "description": "The contract prices assets from the instantaneous reserves of a pool (getReserves / slot0). Those values are movable inside a single transaction.",
+      "impact": "A flash loan can push the price, hit this function, and unwind in one block.",
+      "recommendation": "Use a manipulation-resistant feed: Chainlink on Base, or a TWAP with a meaningful window.",
+      "references": [
+        "https://docs.uniswap.org/contracts/v2/guides/smart-contract-integration/building-an-oracle"
+      ]
+    },
+    {
+      "detector": "BA-012",
+      "title": "Swap executed without a slippage bound",
+      "severity": "High",
+      "confidence": "Medium",
+      "location": {
+        "path": "Router.sol",
+        "line": 2560,
+        "contract": "Router",
+        "function": "UNSAFE_swapExactTokensForTokens"
+      },
+      "snippet": "_swap(amounts, routes, to);",
+      "description": "A swap is executed without a minimum-output (or maximum-input) parameter, so the trade accepts any price the pool offers at execution time.",
+      "impact": "A sandwich bot brackets the transaction and takes the difference; on Base this is routine MEV.",
+      "recommendation": "Pass a caller-supplied `minAmountOut` (or `sqrtPriceLimitX96`) and check it against a reference price.",
+      "references": [
+        "https://solodit.xyz/issues"
+      ]
+    },
+    {
+      "detector": "BA-023",
+      "title": "ETH sent with transfer() / send() (2300 gas)",
+      "severity": "Low",
+      "confidence": "Medium",
+      "location": {
+        "path": "Router.sol",
+        "line": 2395,
+        "contract": "Router",
+        "function": "addLiquidityETH"
+      },
+      "snippet": "assert(weth.transfer(pool, amountETH));",
+      "description": "`transfer` and `send` forward a fixed 2300 gas stipend. A recipient with a smart account or a multisig wallet cannot receive it, and the transfer reverts or silently fails.",
+      "impact": "On Base smart accounts are common, so payouts to them break.",
+      "recommendation": "Use `(bool ok, ) = to.call{value: amount}(\"\")` plus a reentrancy guard, or Address.sendValue.",
+      "references": [
+        "https://consensys.net/diligence/blog/2019/09/stop-using-soliditys-transfer-now/"
+      ]
+    },
+    {
+      "detector": "BA-025",
+      "title": "Swap has no deadline",
+      "severity": "Low",
+      "confidence": "Medium",
+      "location": {
+        "path": "Router.sol",
+        "line": 2475,
+        "contract": "Router",
+        "function": "_swap"
+      },
+      "snippet": "function _swap(uint256[] memory amounts, Route[] memory routes, address _to) internal virtual {",
+      "description": "A swap call passes no `deadline`, so a pending transaction stays valid indefinitely.",
+      "impact": "A transaction held by the sequencer can execute hours later at a price the user never saw.",
+      "recommendation": "Pass a caller-supplied deadline (`block.timestamp + 30`) and check it.",
+      "references": [
+        "https://solodit.xyz/issues"
+      ]
+    },
+    {
+      "detector": "BA-023",
+      "title": "ETH sent with transfer() / send() (2300 gas)",
+      "severity": "Low",
+      "confidence": "Medium",
+      "location": {
+        "path": "Router.sol",
+        "line": 2523,
+        "contract": "Router",
+        "function": "swapExactETHForTokens"
+      },
+      "snippet": "assert(weth.transfer(poolFor(routes[0].from, routes[0].to, routes[0].stable, routes[0].factory), amounts[0]));",
+      "description": "`transfer` and `send` forward a fixed 2300 gas stipend. A recipient with a smart account or a multisig wallet cannot receive it, and the transfer reverts or silently fails.",
+      "impact": "On Base smart accounts are common, so payouts to them break.",
+      "recommendation": "Use `(bool ok, ) = to.call{value: amount}(\"\")` plus a reentrancy guard, or Address.sendValue.",
+      "references": [
+        "https://consensys.net/diligence/blog/2019/09/stop-using-soliditys-transfer-now/"
+      ]
+    },
+    {
+      "detector": "BA-023",
+      "title": "ETH sent with transfer() / send() (2300 gas)",
+      "severity": "Low",
+      "confidence": "Medium",
+      "location": {
+        "path": "Router.sol",
+        "line": 2619,
+        "contract": "Router",
+        "function": "swapExactETHForTokensSupportingFeeOnTransferTokens"
+      },
+      "snippet": "assert(weth.transfer(poolFor(routes[0].from, routes[0].to, routes[0].stable, routes[0].factory), amountIn));",
+      "description": "`transfer` and `send` forward a fixed 2300 gas stipend. A recipient with a smart account or a multisig wallet cannot receive it, and the transfer reverts or silently fails.",
+      "impact": "On Base smart accounts are common, so payouts to them break.",
+      "recommendation": "Use `(bool ok, ) = to.call{value: amount}(\"\")` plus a reentrancy guard, or Address.sendValue.",
+      "references": [
+        "https://consensys.net/diligence/blog/2019/09/stop-using-soliditys-transfer-now/"
+      ]
+    }
+  ],
+  "notes": []
+}

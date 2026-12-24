@@ -1,0 +1,98 @@
+{
+  "tool": "base-contract-auditor",
+  "toolVersion": "1.0.0",
+  "generatedAt": "2026-12-24T04:44:07Z",
+  "target": {
+    "kind": "address",
+    "chainId": 8453,
+    "chain": "Base",
+    "label": "weth",
+    "address": "0x4200000000000000000000000000000000000006",
+    "verified": true,
+    "verificationSource": "sourcify",
+    "compiler": "0.5.17+commit.d19bba13",
+    "proxy": {
+      "isProxy": false,
+      "proxyType": null,
+      "implementations": []
+    }
+  },
+  "sourceFiles": [
+    "WETH9.sol"
+  ],
+  "detectorsRun": 27,
+  "summary": {
+    "findings": 3,
+    "bySeverity": {
+      "Info": 2,
+      "Low": 1,
+      "Medium": 0,
+      "High": 0,
+      "Critical": 0
+    },
+    "riskScore": 1,
+    "highestSeverity": "Low"
+  },
+  "findings": [
+    {
+      "detector": "BA-023",
+      "title": "ETH sent with transfer() / send() (2300 gas)",
+      "severity": "Low",
+      "confidence": "Medium",
+      "location": {
+        "path": "WETH9.sol",
+        "line": 45,
+        "contract": "WETH9",
+        "function": "withdraw"
+      },
+      "snippet": "msg.sender.transfer(wad);",
+      "description": "`transfer` and `send` forward a fixed 2300 gas stipend. A recipient with a smart account or a multisig wallet cannot receive it, and the transfer reverts or silently fails.",
+      "impact": "On Base smart accounts are common, so payouts to them break.",
+      "recommendation": "Use `(bool ok, ) = to.call{value: amount}(\"\")` plus a reentrancy guard, or Address.sendValue.",
+      "references": [
+        "https://consensys.net/diligence/blog/2019/09/stop-using-soliditys-transfer-now/"
+      ]
+    },
+    {
+      "detector": "BA-020",
+      "title": "Missing SPDX licence identifier",
+      "severity": "Info",
+      "confidence": "High",
+      "location": {
+        "path": "WETH9.sol",
+        "line": 1,
+        "contract": "WETH9",
+        "function": ""
+      },
+      "snippet": "/**",
+      "description": "The file's compiler pragma or SPDX header does not follow the usual production convention.",
+      "impact": "A floating pragma compiles to different bytecode over time; a missing licence header blocks some verification tooling.",
+      "recommendation": "Pin an exact compiler version, keep it at 0.8.x or newer, and add an SPDX identifier.",
+      "references": [
+        "SWC-103",
+        "https://swcregistry.io/docs/SWC-103"
+      ]
+    },
+    {
+      "detector": "BA-020",
+      "title": "Floating pragma",
+      "severity": "Info",
+      "confidence": "High",
+      "location": {
+        "path": "WETH9.sol",
+        "line": 20,
+        "contract": "WETH9",
+        "function": ""
+      },
+      "snippet": "pragma solidity >=0.4.22 <0.6;",
+      "description": "The file's compiler pragma or SPDX header does not follow the usual production convention.",
+      "impact": "A floating pragma compiles to different bytecode over time; a missing licence header blocks some verification tooling.",
+      "recommendation": "Pin an exact compiler version, keep it at 0.8.x or newer, and add an SPDX identifier.",
+      "references": [
+        "SWC-103",
+        "https://swcregistry.io/docs/SWC-103"
+      ]
+    }
+  ],
+  "notes": []
+}

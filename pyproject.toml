@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "base-contract-auditor"
+version = "1.0.0"
+description = "Static security review for Solidity smart contracts on Base mainnet, with Markdown, JSON and SARIF reports."
+readme = "README.md"
+requires-python = ">=3.8"
+license = { text = "MIT" }
+dependencies = []
+
+[project.scripts]
+baseaudit = "baseaudit.cli:main"
+
+[tool.setuptools]
+packages = ["baseaudit"]
