@@ -18,6 +18,21 @@ def report_for(folder):
     return build_report(parse_sources(files), target)
 
 
+class ProxyLineTests(unittest.TestCase):
+    def test_proxy_implementation_renders_as_addresses(self):
+        files = load_paths([os.path.join(FIXTURES, "clean")])
+        target = Target(kind="address", address="0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+                        label="usdc", chain_name="Base",
+                        proxy={"isProxy": True, "proxyType": "ZeppelinOSProxy",
+                               "implementations": [{"address": "0x2Ce6311ddAE708829bc0784C967b7d77D19FD779",
+                                                    "name": "FiatTokenV2_2"}]})
+        text = render_markdown(build_report(parse_sources(files), target))
+        line = [row for row in text.splitlines() if row.startswith("| Proxy |")][0]
+        self.assertIn("0x2Ce6311ddAE708829bc0784C967b7d77D19FD779", line)
+        self.assertNotIn("{", line)
+        self.assertNotIn("[", line)
+
+
 class MarkdownTests(unittest.TestCase):
     def setUp(self):
         self.report = report_for("vulnerable")

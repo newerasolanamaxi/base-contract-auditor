@@ -49,7 +49,14 @@ def render_markdown(report: Report) -> str:
     if target.compiler:
         add("| Compiler | %s |" % target.compiler)
     if target.proxy and target.proxy.get("isProxy"):
-        add("| Proxy | yes, implementation `%s` |" % (target.proxy.get("implementations") or "unknown"))
+        _impls = target.proxy.get("implementations") or []
+        _names = []
+        for _item in _impls:
+            if isinstance(_item, dict):
+                _names.append(str(_item.get("address") or _item.get("name") or ""))
+            else:
+                _names.append(str(_item))
+        add("| Proxy | yes, implementation `%s` |" % (", ".join(n for n in _names if n) or "unknown"))
     add("| Files analysed | %d |" % len(report.files))
     add("| Detectors run | %d |" % report.detectors_run)
     add("| Generated | %s |" % report.generated_at)
