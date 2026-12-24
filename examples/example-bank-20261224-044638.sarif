@@ -638,7 +638,7 @@
           "ruleId": "BA-001",
           "level": "error",
           "message": {
-            "text": "State updated after an external call (reentrancy): External call at body offset 22 precedes the update of `balances` in `deposit`."
+            "text": "State updated after an external call (reentrancy): `deposit` calls out first and only then updates `balances`, so a callback re-enters while the old value is still in storage."
           },
           "locations": [
             {
@@ -666,7 +666,7 @@
           "ruleId": "BA-001",
           "level": "error",
           "message": {
-            "text": "State updated after an external call (reentrancy): External call at body offset 118 precedes the update of `balances` in `withdraw`."
+            "text": "State updated after an external call (reentrancy): `withdraw` calls out first and only then updates `balances`, so a callback re-enters while the old value is still in storage."
           },
           "locations": [
             {
@@ -974,7 +974,7 @@
       "invocations": [
         {
           "executionSuccessful": true,
-          "endTimeUtc": "2026-12-24T04:44:10Z",
+          "endTimeUtc": "2026-12-24T04:46:38Z",
           "workingDirectory": {
             "uri": "."
           }

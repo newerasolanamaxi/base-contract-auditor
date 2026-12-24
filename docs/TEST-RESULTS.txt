@@ -1,5 +1,5 @@
-base-contract-auditor 1.0.0 — test run
-date: 2026-12-24T04:46:09Z
+base-contract-auditor 1.0.0 - test run
+date: 2026-12-24T04:46:43Z
 python: Python 3.10.12
 
 test_bad_address_is_rejected_before_any_network_call (tests.test_cli.AuditCommand) ... error: sourcify: not an EVM address: 'not-an-address'; etherscan: not an EVM address: 'not-an-address'
@@ -400,7 +400,7 @@ BA-027  Medium      Share price derived from the contract's token balance
     ]
   }
 ]ok
-test_missing_path_is_an_error (tests.test_cli.ScanCommand) ... error: /tmp/tmpw79df_zc/nope.sol
+test_missing_path_is_an_error (tests.test_cli.ScanCommand) ... error: /tmp/tmp40o5i0qp/nope.sol
 ok
 test_only_filter (tests.test_cli.ScanCommand) ... ok
 test_scan_clean_passes (tests.test_cli.ScanCommand) ... ok
@@ -443,7 +443,7 @@ test_gate_thresholds (tests.test_report.ScoringTests) ... ok
 test_summary_line_lists_only_present_severities (tests.test_report.ScoringTests) ... ok
 
 ----------------------------------------------------------------------
-Ran 43 tests in 0.557s
+Ran 43 tests in 0.580s
 
 OK (skipped=1)
 
@@ -451,25 +451,25 @@ base-contract-auditor 1.0.0
 target: AccessControl.sol, Approve.sol, ArbitraryCall.sol
 findings: High 1
 risk score: 15/100
-report: /tmp/tmpju2w82f5/reentrancy-only-20261224-044608.json
+report: /tmp/tmplyzphnjr/reentrancy-only-20261224-044643.json
 gate: FAIL (findings at or above High)
 base-contract-auditor 1.0.0
 target: CleanOracle.sol, CleanOwnable.sol, CleanRandom.sol
 findings: no findings
 risk score: 0/100
-report: /tmp/tmpmf_qqn48/scan-20261224-044608.md
+report: /tmp/tmpt5hot4wq/scan-20261224-044643.md
 gate: pass
 base-contract-auditor 1.0.0
 target: AccessControl.sol, Approve.sol, ArbitraryCall.sol
 findings: Critical 4, High 10, Medium 8, Low 9
 risk score: 100/100
-report: /tmp/tmpgzydihlc/scan-20261224-044608.md
-report: /tmp/tmpgzydihlc/scan-20261224-044608.json
-report: /tmp/tmpgzydihlc/scan-20261224-044608.sarif
+report: /tmp/tmpaxitultu/scan-20261224-044643.md
+report: /tmp/tmpaxitultu/scan-20261224-044643.json
+report: /tmp/tmpaxitultu/scan-20261224-044643.sarif
 gate: FAIL (findings at or above High)
 test_fetches_a_verified_base_contract (tests.test_fetch.LiveBaseMainnet) ... ok
 
 ----------------------------------------------------------------------
-Ran 1 test in 0.087s
+Ran 1 test in 0.082s
 
 OK

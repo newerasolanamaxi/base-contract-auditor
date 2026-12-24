@@ -1,7 +1,7 @@
 {
   "tool": "base-contract-auditor",
   "toolVersion": "1.0.0",
-  "generatedAt": "2026-12-24T04:44:10Z",
+  "generatedAt": "2026-12-24T04:46:38Z",
   "target": {
     "kind": "files",
     "chainId": 8453,
@@ -37,7 +37,7 @@
         "function": "deposit"
       },
       "snippet": "require(token.transferFrom(msg.sender, address(this), amount), \"transfer\");",
-      "description": "External call at body offset 22 precedes the update of `balances` in `deposit`.",
+      "description": "`deposit` calls out first and only then updates `balances`, so a callback re-enters while the old value is still in storage.",
       "impact": "An attacker contract can re-enter and withdraw or mint more than it owns. This is the most exploited bug class on EVM chains, including Base.",
       "recommendation": "Follow checks-effects-interactions: update balances and flags before the external call. Add a nonReentrant guard, and prefer pull-payments over pushing ETH.",
       "references": [
@@ -57,7 +57,7 @@
         "function": "withdraw"
       },
       "snippet": "(bool ok, ) = msg.sender.call{value: amount}(\"\");",
-      "description": "External call at body offset 118 precedes the update of `balances` in `withdraw`.",
+      "description": "`withdraw` calls out first and only then updates `balances`, so a callback re-enters while the old value is still in storage.",
       "impact": "An attacker contract can re-enter and withdraw or mint more than it owns. This is the most exploited bug class on EVM chains, including Base.",
       "recommendation": "Follow checks-effects-interactions: update balances and flags before the external call. Add a nonReentrant guard, and prefer pull-payments over pushing ETH.",
       "references": [
