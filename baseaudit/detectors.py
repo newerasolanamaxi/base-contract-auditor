@@ -21,9 +21,12 @@ ACCESS_MODIFIER_RE = re.compile(
 )
 ACCESS_MODIFIER_WORDS = {"auth", "authorized", "requiresauth", "restricted", "adminonly", "owneronly"}
 GUARD_MODIFIER_RE = re.compile(r"(?i)(nonreentrant|reentrancyguard|lock|mutex|guard|noreentry)")
+AUTH_HELPER_RE = re.compile(
+    r"(_checkOwner\s*\(|_checkRole\s*\(|hasRole\s*\(|_authorizeUpgrade|onlyRole\s*\()"
+)
 AUTH_BODY_RE = re.compile(
-    r"(msg\.sender\s*==|==\s*msg\.sender|_checkOwner\s*\(|_checkRole\s*\(|hasRole\s*\(|"
-    r"_msgSender\(\)\s*==|_authorizeUpgrade|onlyRole\s*\()"
+    r"(msg\.sender\s*[!=]=|==\s*msg\.sender|!=\s*msg\.sender|_checkOwner\s*\(|_checkRole\s*\(|hasRole\s*\(|"
+    r"_msgSender\(\)\s*[!=]=|[!=]=\s*_msgSender\(\)|_authorizeUpgrade|onlyRole\s*\()"
 )
 # Names that hand authority over the contract to the caller.
 AUTHORITY_NAME_RE = re.compile(
@@ -158,8 +161,59 @@ def has_access_modifier(fn: FunctionDef) -> bool:
     return False
 
 
+_SENDER_RE = re.compile(r"(msg\.sender|_msgSender\(\))")
+_NULL_SENDER_RE = re.compile(r"(?i)(msg\.sender|_msgSender\(\))\s*!=\s*address\s*\(\s*0\s*\)")
+
+
+def _sender_check_matters(condition: str) -> bool:
+    """False when the only caller comparison in the condition is a null-address check."""
+    if not _SENDER_RE.search(condition):
+        return False
+    stripped = _NULL_SENDER_RE.sub("", condition)
+    return bool(_SENDER_RE.search(stripped))
+
+
+def _paren_span(text: str, open_index: int) -> int:
+    """Index just past the closing paren that matches text[open_index] == '('."""
+    depth = 0
+    for i in range(open_index, len(text)):
+        ch = text[i]
+        if ch == "(":
+            depth += 1
+        elif ch == ")":
+            depth -= 1
+            if depth == 0:
+                return i + 1
+    return -1
+
+
+def has_caller_guard(body: str) -> bool:
+    """True when the body compares the caller inside a construct that aborts.
+
+    A comparison on its own proves nothing: `emit Ref(msg.sender == referrer)` and
+    `if (msg.sender == referrer) { bonus += 1; }` both mention the caller without
+    protecting anything. Only a check that aborts the call counts.
+    """
+    if AUTH_HELPER_RE.search(body):
+        return True
+    for match in re.finditer(r"\b(require|assert)\s*\(", body):
+        end = _paren_span(body, body.index("(", match.start()))
+        if end > 0 and _sender_check_matters(body[match.start():end]):
+            return True
+    for match in re.finditer(r"\bif\s*\(", body):
+        end = _paren_span(body, body.index("(", match.start()))
+        if end <= 0 or not _sender_check_matters(body[match.start():end]):
+            continue
+        tail = body[end:end + 160].lstrip()
+        if tail.startswith("revert") or tail.startswith("return"):
+            return True
+        if tail.startswith("{") and re.match(r"\{\s*(revert|return)\b", tail):
+            return True
+    return False
+
+
 def has_auth_check(fn: FunctionDef) -> bool:
-    return bool(AUTH_BODY_RE.search(fn.body)) or has_access_modifier(fn)
+    return has_caller_guard(fn.body) or has_access_modifier(fn)
 
 
 def statement_of(body: str, offset: int) -> Tuple[int, str]:
@@ -453,8 +507,10 @@ class UnprotectedInitializer(Detector):
                 continue
             if fn.visibility not in ("public", "external"):
                 continue
-            guarded = fn.has_modifier("initializer", "reinitializer") or bool(
-                re.search(r"(?i)(initialized|_initializing)\s*(==|!=|=)", fn.body)
+            guarded = (
+                fn.has_modifier("initializer", "reinitializer")
+                or bool(re.search(r"(?i)(initialized|_initializing)\s*(==|!=|=)", fn.body))
+                or has_auth_check(fn)
             )
             if guarded:
                 continue
@@ -734,6 +790,8 @@ class ArbitraryCall(Detector):
             return
         for fn in ctx.contract.functions:
             if not fn.has_body:
+                continue
+            if has_auth_check(fn):
                 continue
             parsed = params_list(fn.params)
             names = {name for _, name in parsed}
