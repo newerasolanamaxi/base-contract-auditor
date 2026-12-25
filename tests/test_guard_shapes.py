@@ -71,6 +71,25 @@ class GuardShapes(unittest.TestCase):
         self.assertNotIn("readThenWrite", flagged, "a balance read is not an external call")
         self.assertIn("payThenWrite", flagged, "a token transfer before a write is still reentrancy")
 
+    def test_slippage_bounds_are_recognised(self):
+        path = os.path.join(FIXTURES, "mixed", "RouterSlippage.sol")
+        with open(path, "r", encoding="utf-8") as handle:
+            text = handle.read()
+        parsed = parse_sources([SourceFile(path="mixed/RouterSlippage.sol", content=text)])
+        flagged = {f.function for f in run_detectors(parsed) if f.detector == "BA-012"}
+        for bounded in ("buyExactOut", "sellExactOut", "sellVia"):
+            self.assertNotIn(bounded, flagged, "bounded swap flagged: %s" % bounded)
+        self.assertIn("swapNoBound", flagged, "an unbounded swap must still be flagged")
+
+    def test_declared_view_methods_are_static(self):
+        path = os.path.join(FIXTURES, "mixed", "DeclaredViews.sol")
+        with open(path, "r", encoding="utf-8") as handle:
+            text = handle.read()
+        parsed = parse_sources([SourceFile(path="mixed/DeclaredViews.sol", content=text)])
+        flagged = {f.function for f in run_detectors(parsed) if f.detector == "BA-001"}
+        self.assertNotIn("checkThenWrite", flagged, "a declared view method is a STATICCALL")
+        self.assertIn("registerThenWrite", flagged, "a state-changing interface call is still reentrancy")
+
 
 if __name__ == "__main__":
     unittest.main()

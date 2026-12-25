@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import dataclasses
 import re
-from typing import Iterable, List, Optional, Sequence, Tuple
+from typing import Iterable, List, Optional, Sequence, Set, Tuple
 
 from .model import Confidence, Finding, Severity
 from .solidity import ContractDef, FunctionDef, SolFile, StateVar, params_list, statements
@@ -122,8 +122,20 @@ VIEW_METHODS = {
 }
 
 
-def external_call_sites(body: str) -> List[Tuple[int, str]]:
+def declared_view_methods(solfile) -> Set[str]:
+    """Method names a file declares view or pure: the compiler emits STATICCALL for them."""
+    names: Set[str] = set()
+    for contract in solfile.contracts:
+        for fn in contract.functions:
+            if fn.mutability in ("view", "pure"):
+                names.add(fn.name.lower())
+    return names
+
+
+def external_call_sites(body: str, static_methods: Optional[Set[str]] = None) -> List[Tuple[int, str]]:
     """Offsets of calls that can hand control to another contract."""
+
+    known_view = VIEW_METHODS | (static_methods or set())
 
     sites: List[Tuple[int, str]] = []
     for match in LOW_LEVEL_RE.finditer(body):
@@ -133,7 +145,7 @@ def external_call_sites(body: str) -> List[Tuple[int, str]]:
     for match in CAST_CALL_RE.finditer(body):
         if match.group(2).strip().startswith("this"):
             continue
-        if match.group(3).lower() in VIEW_METHODS:
+        if match.group(3).lower() in known_view:
             continue
         sites.append((match.start(), match.group(0)))
     for match in MEMBER_CALL_RE.finditer(body):
@@ -275,7 +287,7 @@ class Reentrancy(Detector):
                 continue
             if has_guard(fn):
                 continue
-            calls = external_call_sites(fn.body)
+            calls = external_call_sites(fn.body, declared_view_methods(ctx.file))
             if not calls:
                 continue
             writes = state_write_sites(ctx.contract, fn.body)
@@ -709,7 +721,14 @@ class MissingSlippage(Detector):
     references = ("https://solodit.xyz/issues",)
 
     SWAP_RE = re.compile(r"(swapExact\w*|exactInput\w*|\.swap\s*\(|swap\s*\()")
-    BOUND_RE = re.compile(r"(?i)(minamountout|amountoutmin|amountinmax|maxamountin|minout|sqrtpricelimit|minreturn|minimum)")
+    BOUND_RE = re.compile(
+        r"(?i)(minamountout|amountoutmin|amountinmax|maxamountin|minout|minethout|mincoinout|mineth|"
+        r"mincoin|maxin|sqrtpricelimit|minreturn|minimum)"
+    )
+    # An exact-output swap is bounded by the input the caller caps: msg.value for a buy,
+    # maxIn for a sell. Naming it "slippage" is not how those functions are written.
+    EXACT_OUT_RE = re.compile(r"(?i)exact_?out")
+    INPUT_CAP_RE = re.compile(r"(?i)(maxin|maxamountin|msg\.value)")
 
     def run(self, ctx: Ctx) -> Iterable[Finding]:
         for fn in ctx.contract.functions:
@@ -719,6 +738,8 @@ class MissingSlippage(Detector):
             if not match:
                 continue
             if self.BOUND_RE.search(fn.body) or self.BOUND_RE.search(fn.header):
+                continue
+            if self.EXACT_OUT_RE.search(fn.name) and self.INPUT_CAP_RE.search(fn.header + fn.body):
                 continue
             yield self.make(ctx, fn, fn.body_offset + match.start())
 
