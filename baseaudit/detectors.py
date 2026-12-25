@@ -112,14 +112,28 @@ def register(cls):
 # shared analysis helpers
 # ---------------------------------------------------------------------------
 
+# Methods a standard interface declares view: the compiler emits STATICCALL for them, the
+# callee cannot change state, and a re-entrant write would revert. Reading a balance is not
+# handing control to anyone.
+VIEW_METHODS = {
+    "balanceof", "totalsupply", "decimals", "allowance", "name", "symbol", "owner",
+    "getreserves", "token0", "token1", "price0cumulativelast", "price1cumulativelast",
+    "getamountout", "getamountsin", "slot0", "liquidity", "sqrtpricex96",
+}
+
+
 def external_call_sites(body: str) -> List[Tuple[int, str]]:
     """Offsets of calls that can hand control to another contract."""
 
     sites: List[Tuple[int, str]] = []
     for match in LOW_LEVEL_RE.finditer(body):
+        if match.group(1) == "staticcall":
+            continue
         sites.append((match.start(), match.group(0)))
     for match in CAST_CALL_RE.finditer(body):
         if match.group(2).strip().startswith("this"):
+            continue
+        if match.group(3).lower() in VIEW_METHODS:
             continue
         sites.append((match.start(), match.group(0)))
     for match in MEMBER_CALL_RE.finditer(body):

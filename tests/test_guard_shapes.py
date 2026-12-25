@@ -61,6 +61,16 @@ class GuardShapes(unittest.TestCase):
         for body in unguarded:
             self.assertFalse(has_caller_guard(body), "false guard: %s" % body)
 
+    def test_view_calls_are_not_reentrancy(self):
+        path = os.path.join(FIXTURES, "mixed", "ViewCalls.sol")
+        with open(path, "r", encoding="utf-8") as handle:
+            text = handle.read()
+        parsed = parse_sources([SourceFile(path="mixed/ViewCalls.sol", content=text)])
+        findings = run_detectors(parsed)
+        flagged = {f.function for f in findings if f.detector == "BA-001"}
+        self.assertNotIn("readThenWrite", flagged, "a balance read is not an external call")
+        self.assertIn("payThenWrite", flagged, "a token transfer before a write is still reentrancy")
+
 
 if __name__ == "__main__":
     unittest.main()
